@@ -1,0 +1,139 @@
+/* ==========================================================================
+   PANTALLA DE GANADORES · estilos de la pantalla grande
+   No hace falta editar este archivo: todo sale de config.js
+   ========================================================================== */
+#pantalla { padding: clamp(14px, 2.6vmin, 40px) clamp(16px, 3vmin, 52px) calc(clamp(14px, 2.4vmin, 34px) + 1.7rem); align-items: stretch; justify-content: flex-start; text-align: left; gap: clamp(10px, 1.8vmin, 26px); }
+
+/* ---------- Encabezado ---------- */
+.pg-top { flex: none; display: flex; align-items: center; gap: clamp(14px, 3vmin, 48px); }
+.pg-marca { --brand-h: clamp(28px, 4.6vmin, 60px); flex: none; }
+.pg-tit { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .2em; padding-left: clamp(14px, 3vmin, 48px); border-left: 1px solid var(--line); }
+.pg-tit h1 { font-size: clamp(1.5rem, min(5vw, 5.4vh), 4rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-vivo { display: inline-flex; align-items: center; gap: .7em; font-size: var(--t-micro); font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--g); }
+.pg-vivo i { width: .8em; height: .8em; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 70%, transparent); animation: pg-vivo 1.6s ease-out infinite; }
+@keyframes pg-vivo { 70%, 100% { box-shadow: 0 0 0 .7em transparent; } }
+.pg-reloj { flex: none; text-align: right; }
+.pg-reloj b { display: block; font-size: clamp(1.5rem, min(5vw, 5.4vh), 4rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.pg-reloj span { font-size: var(--t-micro); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--mut); }
+
+/* ---------- Cuerpo ---------- */
+.pg-cuerpo { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(10px, 1.8vmin, 26px); }
+.pg-tablas { min-height: 0; display: grid; gap: clamp(10px, 1.6vmin, 22px); grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+.tb { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: clamp(6px, 1vmin, 14px); padding: clamp(12px, 2vmin, 28px); border-radius: var(--r); background: linear-gradient(180deg, color-mix(in srgb, var(--fg) 6%, transparent), transparent 40%), var(--card); box-shadow: inset 0 0 0 1px var(--line), 0 30px 70px -40px #000; min-width: 0; min-height: 0; }
+.tb::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--b), var(--b2)); }
+.tb__cab { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.tb__cab h2 { font-size: var(--t-h3); font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb__cab span { flex: none; font-size: var(--t-micro); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--mut); }
+.tb__filas { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: clamp(4px, .7vmin, 10px); }
+.fila { flex: 1 1 0; min-height: 0; max-height: clamp(48px, 13vh, 150px); display: flex; align-items: center; gap: clamp(8px, 1.2vmin, 18px); padding: 0 clamp(10px, 1.4vmin, 20px) 0 clamp(6px, .9vmin, 12px); border-radius: var(--r-sm); background: color-mix(in srgb, var(--bg) 55%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent); }
+.fila__pos { flex: none; width: clamp(28px, 4.2vmin, 52px); height: clamp(28px, 4.2vmin, 52px); border-radius: 50%; display: grid; place-items: center; font-size: var(--t-small); font-weight: 800; color: var(--mut); box-shadow: inset 0 0 0 1.5px var(--line); font-variant-numeric: tabular-nums; }
+.fila__nom { flex: 1 1 auto; min-width: 0; font-size: var(--t-body); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fila__pts { flex: none; font-size: var(--t-body); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--b2); }
+.fila__pts small { font-size: .6em; font-weight: 600; color: var(--mut); margin-left: .3em; }
+.fila--1 { background: linear-gradient(90deg, color-mix(in srgb, var(--g) 26%, transparent), color-mix(in srgb, var(--g) 6%, transparent)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--g) 60%, transparent); }
+.fila--1 .fila__pos { color: var(--on-g); background: var(--g); box-shadow: none; }
+.fila--1 .fila__pts { color: var(--g); }
+.fila.nueva { animation: fila-nueva 2.6s var(--ease-out) both; }
+@keyframes fila-nueva { 0% { transform: translateX(-40px) scale(.94); opacity: 0; box-shadow: inset 0 0 0 2px var(--b2), 0 0 0 0 var(--b); } 18% { transform: scale(1.03); opacity: 1; background: color-mix(in srgb, var(--b) 46%, transparent); box-shadow: inset 0 0 0 2px var(--b2), 0 0 44px 0 var(--b); } 100% { transform: none; } }
+.tb__vacio { flex: 1 1 auto; display: grid; place-items: center; text-align: center; color: var(--mut); font-size: var(--t-small); padding: 8px; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1.5px var(--line); border: 0; outline: 1px dashed transparent; }
+.tb__vacio svg { width: clamp(28px, 4.4vmin, 56px); height: clamp(28px, 4.4vmin, 56px); margin: 0 auto .5em; color: var(--b2); opacity: .8; }
+
+@media (orientation: landscape) { .tb { grid-column: span var(--span, 1); } }
+
+/* ---------- Lado: último ganador, contadores, rifa ---------- */
+.pg-lado { min-height: 0; display: grid; grid-template-rows: minmax(0, 1.25fr) auto minmax(0, 1fr); gap: clamp(10px, 1.6vmin, 22px); }
+.pg-gan { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: clamp(4px, .9vmin, 12px); padding: clamp(14px, 2.4vmin, 34px); border-radius: var(--r); color: var(--on-g); background: linear-gradient(135deg, color-mix(in srgb, var(--g) 86%, white) 0%, var(--g) 48%, color-mix(in srgb, var(--g) 72%, black) 100%); box-shadow: 0 30px 70px -36px var(--g); min-height: 0; }
+.pg-gan svg.copa { position: absolute; right: -4%; bottom: -14%; height: 96%; width: auto; aspect-ratio: 1; color: color-mix(in srgb, var(--on-g) 14%, transparent); stroke-width: 1; }
+.pg-gan small { position: relative; font-size: var(--t-micro); font-weight: 800; letter-spacing: .22em; text-transform: uppercase; opacity: .8; }
+.pg-gan b { position: relative; font-size: clamp(1.8rem, min(6.4vw, 7vh), 5.2rem); font-weight: 800; letter-spacing: -.035em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-gan em { position: relative; font-style: normal; font-size: var(--t-body); font-weight: 600; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-gan .premio { position: relative; display: inline-flex; align-items: center; gap: .5em; align-self: flex-start; margin-top: .3em; padding: .45em 1em; border-radius: 999px; font-size: var(--t-small); font-weight: 700; color: var(--g); background: var(--on-g); max-width: 100%; }
+.pg-gan .premio svg { width: 1.2em; height: 1.2em; flex: none; }
+.pg-gan .premio span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-gan.fiesta { animation: gan-fiesta 1s var(--spring) both; }
+.pg-gan.fiesta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .7) 50%, transparent 65%); transform: translateX(-120%); animation: gan-brillo 1.3s ease-out .2s 2; }
+@keyframes gan-fiesta { 0% { transform: scale(.86); } 60% { transform: scale(1.04); } 100% { transform: none; } }
+@keyframes gan-brillo { to { transform: translateX(120%); } }
+.pg-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.4vmin, 18px); }
+.st { padding: clamp(10px, 1.7vmin, 24px); border-radius: var(--r-sm); background: var(--card); box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.st b { display: block; font-size: clamp(1.6rem, min(5vw, 5.6vh), 4rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.st span { display: block; margin-top: .4em; font-size: var(--t-micro); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st:first-child b { color: var(--b2); }
+.st.sube b { animation: s360-pop .5s var(--spring); }
+.pg-rifa { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: clamp(4px, .9vmin, 12px); padding: clamp(14px, 2.2vmin, 32px); border-radius: var(--r); background: radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--b) 50%, var(--card)) 0%, var(--card) 70%); box-shadow: inset 0 0 0 1px var(--line); min-height: 0; }
+.pg-rifa small { font-size: var(--t-micro); font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--g); }
+.pg-rifa .cuenta { font-size: clamp(2rem, min(7.4vw, 8.4vh), 6rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pg-rifa .cuenta.ya { color: var(--g); font-size: clamp(1.6rem, min(5vw, 6vh), 4.2rem); animation: s360-pulso 1.6s ease-in-out infinite; transform-origin: left center; }
+.pg-rifa p { font-size: var(--t-small); color: var(--mut); line-height: 1.3; }
+.pg-rifa p b { color: var(--fg); }
+
+/* ---------- Cinta de recién registrados ---------- */
+.pg-cinta { flex: none; display: flex; align-items: center; gap: clamp(10px, 2vmin, 28px); height: clamp(38px, 5.4vmin, 64px); padding-left: clamp(12px, 1.8vmin, 24px); border-radius: 999px; background: color-mix(in srgb, var(--card) 80%, transparent); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.pg-cinta__et { flex: none; font-size: var(--t-micro); font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--g); }
+.pg-cinta__v { flex: 1 1 auto; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 92%, transparent); }
+.pg-cinta__p { display: flex; width: max-content; animation: pg-cinta var(--dur, 40s) linear infinite; }
+.pg-cinta__p span { display: inline-flex; align-items: center; gap: .6em; padding: 0 clamp(14px, 2.2vmin, 30px); font-size: var(--t-small); font-weight: 600; white-space: nowrap; }
+.pg-cinta__p span::before { content: ""; width: .5em; height: .5em; border-radius: 2px; background: var(--b); transform: rotate(45deg); }
+.pg-cinta__p em { font-style: normal; color: var(--mut); font-weight: 500; }
+@keyframes pg-cinta { to { transform: translateX(-50%); } }
+
+/* ---------- Vertical ---------- */
+@media (orientation: portrait) {
+  .pg-cuerpo { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .pg-tablas { grid-template-columns: repeat(var(--colsv, 2), minmax(0, 1fr)); }
+  .pg-lado { grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .pg-stats { grid-column: 1 / -1; grid-row: 2; }
+  .pg-tit h1 { white-space: normal; font-size: clamp(1.3rem, 5.4vw, 3.6rem); }
+  .pg-reloj span { display: none; }
+  .tb:last-child:nth-child(odd):not(:first-child) { grid-column: 1 / -1; }
+  .tb:last-child:nth-child(odd):not(:first-child) .tb__filas { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); }
+  .tb:last-child:nth-child(odd):not(:first-child) .fila--1 { grid-column: 1 / -1; }
+  .fila { max-height: clamp(44px, 5vh, 110px); }
+}
+@media (max-width: 620px) {
+  .pg-reloj span, .pg-cinta__et { display: none; }
+  .pg-tit { padding-left: 10px; }
+  .pg-marca { display: none; }
+  .pg-lado { grid-template-columns: 1fr; grid-template-rows: auto auto auto; }
+  .pg-cuerpo { grid-template-rows: minmax(0, 1fr) auto; }
+  .pg-tablas { grid-template-columns: 1fr 1fr; }
+  .pg-gan svg.copa { display: none; }
+  .fila { max-height: 34px; } .fila__pos { width: 22px; height: 22px; font-size: .7rem; }
+  .fila__nom, .fila__pts, .fila--1 .fila__nom { font-size: .8rem; }
+  .tb { padding: 10px; } .tb__cab span { display: none; }
+  .fila__pts small { display: none; } .fila { gap: 6px; padding: 0 8px 0 4px; }
+  .pg-rifa p { display: none; }
+}
+@media (orientation: landscape) and (max-height: 800px) { .pg-rifa p { display: none; } }
+
+/* ==========================================================================
+   SORTEO EN VIVO
+   ========================================================================== */
+.sor { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: var(--pad); background: radial-gradient(80% 70% at 50% 45%, color-mix(in srgb, var(--b) 40%, #03050c) 0%, #03050c 78%); opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; overflow: hidden; }
+.sor.abierto { opacity: 1; visibility: visible; transition: opacity .5s ease, visibility 0s; }
+.sor__rayos { position: absolute; left: 50%; top: 45%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--g) 16%, transparent) 0deg 6deg, transparent 6deg 18deg); -webkit-mask-image: radial-gradient(closest-side, #000 0%, transparent 62%); mask-image: radial-gradient(closest-side, #000 0%, transparent 62%); opacity: 0; transition: opacity 1s; }
+.sor.ganador .sor__rayos { opacity: 1; animation: sor-gira 50s linear infinite; }
+@keyframes sor-gira { to { transform: rotate(360deg); } }
+.sor__caja { position: relative; width: 100%; max-width: 1500px; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.4vh, 34px); text-align: center; }
+.sor__et { display: inline-flex; align-items: center; gap: .7em; font-size: var(--t-h3); font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--g); }
+.sor__premio { font-size: var(--t-body); color: var(--mut); }
+.sor__premio b { color: var(--fg); }
+.sor__rodillo { position: relative; width: 100%; height: clamp(110px, 26vh, 300px); display: grid; place-items: center; border-radius: var(--r); background: color-mix(in srgb, var(--bg) 70%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--g) 60%, transparent), inset 0 30px 40px -20px #000, inset 0 -30px 40px -20px #000, 0 40px 90px -40px var(--b); overflow: hidden; }
+.sor__nombre { font-size: clamp(2.2rem, min(10vw, 13vh), 9rem); font-weight: 800; letter-spacing: -.035em; line-height: 1; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; padding: .1em 0; }
+.sor__nombre.pasa { animation: sor-pasa var(--v, 90ms) linear both; }
+@keyframes sor-pasa { from { transform: translateY(-46%); opacity: .25; } 35%, 70% { transform: none; opacity: 1; } to { transform: translateY(40%); opacity: .3; } }
+.sor.ganador .sor__nombre { color: var(--g); animation: sor-gana 1s var(--spring) both; }
+@keyframes sor-gana { 0% { transform: scale(.5); } 60% { transform: scale(1.12); } 100% { transform: none; } }
+.sor__empresa { min-height: 1.3em; font-size: var(--t-h2); font-weight: 600; color: var(--fg); opacity: 0; transition: opacity .5s .3s; }
+.sor.ganador .sor__empresa { opacity: 1; }
+.sor__pie { font-size: var(--t-small); color: var(--mut); letter-spacing: .08em; }
+
+/* Pantallas horizontales chicas (tablet): tres tablas angostas */
+@media (orientation: landscape) and (max-width: 1300px) {
+  .pg-cuerpo { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+  .tb { padding: 10px; } .tb__cab span { display: none; }
+  .fila { gap: 6px; padding: 0 8px 0 5px; }
+  .fila__pos { width: 24px; height: 24px; font-size: .72rem; }
+  .fila__nom { font-size: var(--t-small); } .fila__pts { font-size: var(--t-small); } .fila__pts small { display: none; }
+  .st span { font-size: .58rem; letter-spacing: .06em; }
+}

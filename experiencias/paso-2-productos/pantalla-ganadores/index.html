@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Pantalla de ganadores</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../kit/s360kit.css">
+<link rel="stylesheet" href="pantalla.css">
+</head>
+<body>
+<!-- Pantalla grande para el público. Ábrela en el MISMO equipo y navegador que los juegos. -->
+<section class="s360-screen" id="pantalla">
+  <header class="pg-top">
+    <div class="pg-marca" data-s360-brand></div>
+    <div class="pg-tit"><span class="pg-vivo"><i></i><span id="pg-etq"></span></span><h1 id="pg-titulo"></h1></div>
+    <div class="pg-reloj"><b id="pg-hora">00:00</b><span id="pg-fecha"></span></div>
+  </header>
+  <main class="pg-cuerpo">
+    <section class="pg-tablas" id="pg-tablas" aria-label="Mejores del día"></section>
+    <aside class="pg-lado">
+      <div class="pg-gan" id="pg-gan"></div>
+      <div class="pg-stats" id="pg-stats"></div>
+      <div class="pg-rifa" id="pg-rifa"></div>
+    </aside>
+  </main>
+  <div class="pg-cinta" aria-hidden="true"><span class="pg-cinta__et">Recién registrados</span><div class="pg-cinta__v"><div class="pg-cinta__p" id="pg-cinta"></div></div></div>
+</section>
+
+<!-- Sorteo en vivo -->
+<div class="sor" id="sor" aria-live="assertive">
+  <div class="sor__rayos" aria-hidden="true"></div>
+  <div class="sor__caja">
+    <div class="sor__et" id="sor-et"></div>
+    <div class="sor__premio" id="sor-premio"></div>
+    <div class="sor__rodillo"><div class="sor__nombre" id="sor-nombre"></div></div>
+    <div class="sor__empresa" id="sor-empresa"></div>
+    <div class="sor__pie" id="sor-pie"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="../kit/s360kit.js"></script>
+<script src="datos.js"></script>
+<script src="pantalla.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Reto de ensamble · TU MARCA</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#060b18">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;background:#060b18}</style>
+<link rel="stylesheet" href="juego.css">
+
+<!-- three.js local (sin internet). No cambies estas rutas. -->
+<script type="importmap">
+{ "imports": {
+    "three": "../kit/vendor/three.module.js",
+    "three/addons/": "../kit/vendor/jsm/"
+} }
+</script>
+</head>
+<body>
+<!-- 1) Configuración del cliente (lo único que se edita)  2) El juego -->
+<script src="config.js"></script>
+<script type="module" src="main.js"></script>
+<noscript>Activa JavaScript para jugar el Reto de ensamble.</noscript>
+</body>
+</html>

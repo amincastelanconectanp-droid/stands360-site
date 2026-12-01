@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Presentación interactiva</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../kit/s360kit.css">
+<link rel="stylesheet" href="historia.css">
+<link rel="stylesheet" href="explorar.css">
+</head>
+<body>
+
+<!-- 1. HISTORIA: corre sola en el pasillo. Un toque abre la exploración. -->
+<section class="s360-screen" id="historia" aria-label="Historia de la marca">
+  <div id="escenas"></div>
+  <div class="telon" id="telon" aria-hidden="true"></div>
+  <div class="h-marca" id="h-marca"></div>
+  <div class="h-pausa" id="h-pausa" aria-live="polite"></div>
+  <div class="subs" id="subs" aria-live="off">
+    <div class="subs__voz" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p class="subs__txt" id="subs-txt"></p>
+  </div>
+  <div class="h-pie">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="h-toca" id="h-toca"></div>
+  </div>
+</section>
+
+<!-- 2. EXPLORACIÓN: las pantallas se arman solas con el contenido de config.js -->
+<section class="s360-screen exp" id="menu"></section>
+<section class="s360-screen exp" id="catalogo"></section>
+<section class="s360-screen exp" id="detalle"></section>
+<section class="s360-screen exp" id="comparar"></section>
+<section class="s360-screen exp" id="porque"></section>
+<section class="s360-screen exp" id="casos"></section>
+<section class="s360-screen exp" id="solicitar"></section>
+<section class="s360-screen exp" id="gracias"></section>
+
+<script src="config.js"></script>
+<script src="../kit/s360kit.js"></script>
+<script src="presentacion.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Tablero del evento</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../kit/s360kit.css">
+<link rel="stylesheet" href="tablero.css">
+</head>
+<body class="s360-fondo-liso">
+<!-- Tablero privado del expositor. Pide el PIN del config. Ctrl+P genera el "Reporte del día" en PDF. -->
+<section class="s360-screen" id="tablero">
+  <div class="tbd s360-scroll" id="tbd" hidden>
+    <header class="tbd-cab">
+      <div class="tbd-cab__t">
+        <div class="tbd-marca" data-s360-brand></div>
+        <div><h1 id="tb-titulo"></h1><p id="tb-sub"></p></div>
+      </div>
+      <div class="tbd-acc no-print">
+        <div class="seg" role="tablist"><button type="button" class="seg__b is-on" data-rango="hoy">Hoy</button><button type="button" class="seg__b" data-rango="todo">Todo el evento</button></div>
+        <button type="button" class="s360-btn s360-btn--sm s360-btn--secundario" id="tb-csv"></button>
+        <button type="button" class="s360-btn s360-btn--sm s360-btn--secundario" id="tb-imprimir"></button>
+        <button type="button" class="s360-btn s360-btn--sm" id="tb-sorteo"></button>
+      </div>
+    </header>
+    <section class="kpis" id="tb-kpis"></section>
+    <section class="tbd-grid">
+      <article class="pan pan--ancho"><h2>Registros por hora</h2><div class="graf" id="tb-horas"></div></article>
+      <article class="pan"><h2>Registros por juego</h2><div class="barras" id="tb-juegos"></div></article>
+      <article class="pan"><h2>Productos de interés más pedidos</h2><div class="barras" id="tb-productos"></div></article>
+      <article class="pan"><h2>Rifas realizadas</h2><div id="tb-rifas"></div></article>
+      <article class="pan"><h2>Premios entregados</h2><div class="barras" id="tb-premios"></div></article>
+    </section>
+    <article class="pan pan--tabla">
+      <div class="pan__cab"><h2 id="tb-tabla-tit">Registros</h2>
+        <input class="s360-input no-print" id="tb-buscar" type="text" data-s360-kb="texto" placeholder="Buscar por nombre, empresa, correo o juego" autocomplete="off" aria-label="Buscar registros"></div>
+      <div class="s360-scroll s360-scroll-x tabla-caja"><table class="tabla" id="tb-tabla"></table></div>
+      <p class="nota" id="tb-nota"></p>
+    </article>
+    <footer class="tbd-pie" id="tb-pie"></footer>
+  </div>
+</section>
+
+<!-- Candado con PIN -->
+<div class="cand" id="cand">
+  <div class="cand__caja">
+    <div class="s360-chip" id="cand-chip"></div>
+    <h2 class="s360-h3">Tablero del expositor</h2>
+    <p class="s360-small s360-mut">Escribe el PIN para ver los registros.</p>
+    <div class="cand__pts" id="cand-pts"></div>
+    <div class="cand__pad" id="cand-pad"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="../kit/s360kit.js"></script>
+<script src="datos.js"></script>
+<script src="tablero.js"></script>
+</body>
+</html>

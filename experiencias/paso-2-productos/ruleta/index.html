@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Ruleta de premios</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../kit/s360kit.css">
+<link rel="stylesheet" href="ruleta.css">
+</head>
+<body>
+
+<!-- ====================================================================
+     1. ATRACCIÓN · la ruleta gira sola, las luces corren y los premios rotan
+     ==================================================================== -->
+<section class="s360-screen" id="atraccion">
+  <div class="atr__rueda" aria-hidden="true"><canvas id="rueda-atr"></canvas></div>
+  <div class="atr__velo" aria-hidden="true"></div>
+  <div class="atr">
+    <div class="atr__txt">
+      <div class="s360-in" style="--i:0" data-s360-brand></div>
+      <div class="s360-eyebrow s360-in" style="--i:1" data-s360-t="etiqueta"></div>
+      <h1 class="s360-title s360-in" style="--i:2" data-s360-t="titulo"></h1>
+      <p class="s360-lead-text s360-in" style="--i:3" data-s360-t="subtitulo"></p>
+      <div class="cinta s360-in" style="--i:4" id="cinta">
+        <span class="cinta__ic" id="cinta-ic"></span>
+        <div class="cinta__txt"><small id="cinta-et"></small><b id="cinta-nombre"></b></div>
+      </div>
+    </div>
+    <div class="atr__cta s360-in" style="--i:5">
+      <button type="button" class="s360-btn s360-btn--lg s360-btn--latido" id="btn-participar"><span id="btn-participar-ic"></span><span data-s360-t="comenzar"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================
+     2. PREGUNTA (opcional) para ganarse el giro
+     ==================================================================== -->
+<section class="s360-screen" id="pregunta">
+  <div class="s360-stack s360-stack--lg preg">
+    <div class="s360-stack s360-stack--sm">
+      <div class="s360-eyebrow s360-in" style="--i:0" id="preg-et"></div>
+      <h2 class="s360-h1 s360-in" style="--i:1" id="preg-texto"></h2>
+    </div>
+    <div class="preg__ops s360-in" style="--i:2" id="preg-ops"></div>
+    <p class="s360-text s360-small s360-in" style="--i:3" id="preg-nota"></p>
+  </div>
+</section>
+
+<!-- ====================================================================
+     3. JUEGO · la ruleta
+     ==================================================================== -->
+<section class="s360-screen" id="juego">
+  <div class="jg">
+    <div class="jg__txt">
+      <div class="s360-in" style="--i:0" data-s360-brand></div>
+      <div class="s360-eyebrow s360-in" style="--i:1" id="jg-et"></div>
+      <h2 class="s360-h1 s360-in" style="--i:2" id="jg-titulo"></h2>
+      <p class="s360-lead-text s360-in" style="--i:3" id="jg-texto"></p>
+    </div>
+    <div class="jg__rueda s360-in" style="--i:1" id="zona-rueda">
+      <canvas id="rueda" aria-label="Ruleta de premios" role="img"></canvas>
+    </div>
+    <div class="jg__cta s360-in" style="--i:4">
+      <button type="button" class="s360-btn s360-btn--lg s360-btn--acento btn-girar" id="btn-girar"><span id="btn-girar-ic"></span><span id="btn-girar-txt"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================
+     4. PREMIO · folio + QR + botón del personal
+     ==================================================================== -->
+<section class="s360-screen" id="premio">
+  <div class="pr__rayos" aria-hidden="true"></div>
+  <div class="pr">
+    <div class="pr__col pr__col--a">
+      <div class="pr__sello s360-in" style="--i:0" id="pr-sello"><span id="pr-ic"></span></div>
+      <div class="s360-eyebrow s360-in" style="--i:1" id="pr-et"></div>
+      <h2 class="s360-title pr__nombre s360-in" style="--i:2" id="pr-nombre"></h2>
+      <p class="s360-lead-text s360-in" style="--i:3" id="pr-para"></p>
+    </div>
+    <div class="pr__col pr__col--b">
+      <div class="pase s360-in" style="--i:4">
+        <div class="pase__cab"><span id="pase-ic"></span><b data-s360-t="premioInstruccion"></b></div>
+        <div class="pase__cuerpo">
+          <div class="s360-qr" id="pr-qr"></div>
+          <div class="pase__folio"><small data-s360-t="premioFolio"></small><b id="pr-folio"></b><em id="pr-hora"></em></div>
+        </div>
+      </div>
+      <div class="pr__staff s360-in" style="--i:5">
+        <button type="button" class="s360-btn s360-btn--secundario staff" id="btn-entregado" data-s360-rapido data-s360-mudo><i class="staff__fill"></i><span id="btn-entregado-ic"></span><span id="btn-entregado-t" data-s360-t="entregado"></span></button>
+        <small id="pr-nota"></small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================
+     5. GRACIAS (sin premio)
+     ==================================================================== -->
+<section class="s360-screen" id="gracias">
+  <div class="s360-stack s360-stack--lg gr">
+    <div class="gr__ic s360-in" style="--i:0" id="gr-ic"></div>
+    <div class="s360-stack">
+      <h2 class="s360-h1 s360-in" style="--i:1" data-s360-t="graciasTitulo"></h2>
+      <p class="s360-lead-text s360-in" style="--i:2" data-s360-t="graciasTexto"></p>
+    </div>
+    <div class="s360-in" style="--i:3">
+      <button type="button" class="s360-btn s360-btn--lg btn-auto" id="btn-gracias"><i class="btn-auto__barra" id="gracias-barra"></i><span>Terminar</span></button>
+    </div>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="../kit/s360kit.js"></script>
+<script src="rueda.js"></script>
+<script src="ruleta.js"></script>
+</body>
+</html>

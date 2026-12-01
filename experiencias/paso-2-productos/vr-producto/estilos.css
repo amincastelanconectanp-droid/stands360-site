@@ -1,0 +1,175 @@
+/* =====================================================================
+   Producto por dentro · Interfaz en pantalla (modo sin lentes)
+   Los colores salen de la configuración (variables --vr-* que define el kit).
+   ===================================================================== */
+.vrp{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s;
+  --p:var(--vr-p,#4f7dff);--p2:var(--vr-p2,#8fb0ff);--a:var(--vr-a,#c9a45a);--fg:var(--vr-fg,#eef2fc);--mut:var(--vr-mut,#a3afcf);
+  --vidrio:rgba(11,14,22,.74);--vidrio2:rgba(18,22,34,.82);--linea:rgba(160,180,230,.16);--linea2:rgba(160,180,230,.28);
+  --sombra:0 18px 50px rgba(0,0,0,.45);--r:20px;--u:clamp(13px,1.05vw + .3vh,17px);
+  font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--fg);font-size:var(--u);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.vrp.is-on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.vrp *{box-sizing:border-box}
+.vrp button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vrp button:focus-visible{outline:3px solid var(--p2);outline-offset:3px}
+.vrp svg{display:block;flex:none}
+
+/* Capa de gestos: recibe arrastre, pellizco y toques sobre la escena */
+.vrp-gestos{position:absolute;inset:0;pointer-events:none;touch-action:none;cursor:grab}
+.vrp.is-on .vrp-gestos{pointer-events:auto}
+.vrp-gestos.is-arr{cursor:grabbing}
+.vrp-gestos.is-pieza{cursor:pointer}
+
+.vrp-panel{background:var(--vidrio);border:1px solid var(--linea);border-radius:var(--r);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:var(--sombra)}
+
+/* ---------- Selector de productos ---------- */
+.vrp-prods{position:absolute;left:max(20px,env(safe-area-inset-left));top:50%;transform:translateY(-54%);width:clamp(190px,17vw,264px);display:flex;flex-direction:column;gap:10px;padding:12px;pointer-events:auto;max-height:calc(100% - 250px);overflow:auto;scrollbar-width:none}
+.vrp-prods::-webkit-scrollbar{display:none}
+.vrp-prods__t{font-size:.72em;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);padding:4px 6px 2px}
+.vrp-prod{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:8px 12px 8px 8px;border-radius:14px;border:1px solid transparent;background:rgba(255,255,255,.035);text-align:left;transition:background .25s,border-color .25s,transform .15s}
+.vrp-prod:active{transform:scale(.975)}
+.vrp-prod.is-act{background:color-mix(in srgb,var(--p) 20%,transparent);border-color:color-mix(in srgb,var(--p) 65%,transparent)}
+.vrp-prod__img{width:58px;height:58px;border-radius:11px;background:radial-gradient(circle at 50% 38%,#2a3145,#12151e 72%);flex:none;overflow:hidden;display:grid;place-items:center}
+.vrp-prod__img img{width:112%;height:112%;object-fit:contain;pointer-events:none}
+.vrp-prod__n{display:block;font-weight:700;font-size:.95em;line-height:1.2}
+.vrp-prod__p{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:.76em;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
+.vrp-prod__b{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;min-width:34px}
+.vrp-prod__b i{display:block;height:100%;width:0;background:var(--p2);border-radius:2px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.vrp-prod.is-ok .vrp-prod__b i{background:#4ddc97}
+.vrp-prod__ok{display:none;color:#4ddc97}
+.vrp-prod.is-ok .vrp-prod__ok{display:block}
+
+/* ---------- Ficha ---------- */
+.vrp-ficha{position:absolute;right:max(20px,env(safe-area-inset-right));top:50%;transform:translate(24px,-54%);width:clamp(270px,25vw,372px);max-height:calc(100% - 250px);padding:22px 22px 20px;pointer-events:none;opacity:0;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:12px;overflow:auto;scrollbar-width:none}
+.vrp-ficha::-webkit-scrollbar{display:none}
+.vrp-ficha.is-on{opacity:1;transform:translate(0,-54%);pointer-events:auto}
+.vrp-ficha__ceja{display:flex;align-items:center;gap:8px;font-size:.72em;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--p2)}
+.vrp-ficha__ceja::before{content:"";width:22px;height:2px;background:var(--a);border-radius:1px}
+.vrp-ficha__t{margin:0;font-size:1.55em;line-height:1.14;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.vrp-ficha__d{margin:0;color:#c6cfe6;line-height:1.5;font-size:1em}
+.vrp-ben{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--p) 14%,transparent);border:1px solid color-mix(in srgb,var(--p) 40%,transparent)}
+.vrp-ben svg{color:var(--p2);margin-top:1px}
+.vrp-ben b{display:block;font-size:.72em;letter-spacing:.14em;text-transform:uppercase;color:var(--p2);margin-bottom:4px}
+.vrp-ben span{display:block;line-height:1.42;font-weight:600}
+.vrp-ficha__pie{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mut);font-size:.84em;font-weight:600}
+.vrp-nuevo{display:inline-flex;align-items:center;gap:6px;color:#4ddc97}
+.vrp-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--mut)}
+.vrp-x:hover{background:rgba(255,255,255,.08);color:var(--fg)}
+.vrp-pista{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:.9em;font-weight:600;line-height:1.35}
+.vrp-pista svg{color:var(--a)}
+.vrp-specs{display:grid;grid-template-columns:auto 1fr;gap:0;margin:2px 0 0;border-top:1px solid var(--linea)}
+.vrp-specs dt,.vrp-specs dd{margin:0;padding:9px 0;border-bottom:1px solid var(--linea);font-size:.93em}
+.vrp-specs dt{color:var(--mut);padding-right:18px}
+.vrp-specs dd{font-weight:700;text-align:right}
+.vrp-acc{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.vrp-btn{min-height:56px;padding:0 20px;border-radius:14px;border:1px solid var(--linea2);background:rgba(255,255,255,.05);font-weight:700;font-size:1em;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s,background .2s}
+.vrp-btn:active{transform:scale(.97)}
+.vrp-btn--p{background:var(--p);border-color:var(--p);color:#fff}
+.vrp-ficha.is-fin{border-color:color-mix(in srgb,var(--a) 55%,transparent)}
+.vrp-medalla{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--a);border:1px solid color-mix(in srgb,var(--a) 60%,transparent)}
+
+/* ---------- Barra inferior ---------- */
+.vrp-dock{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(940px,calc(100% - 40px));padding:12px;pointer-events:auto;display:flex;flex-direction:column;gap:10px}
+.vrp-prog{display:flex;align-items:center;gap:14px;padding:0 6px 0 8px;min-height:44px}
+.vrp-prog__t{font-weight:600;color:var(--mut);white-space:nowrap;font-size:.92em}
+.vrp-prog__t b{color:var(--fg);font-variant-numeric:tabular-nums;font-weight:800}
+.vrp-prog__b{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.vrp-prog__b i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--p),var(--p2));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.vrp-mini{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--linea2);background:rgba(255,255,255,.04);font-weight:700;font-size:.86em;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:transform .15s,background .2s}
+.vrp-mini:active{transform:scale(.96)}
+.vrp-mini:hover{background:rgba(255,255,255,.09)}
+.vrp-btns{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.vrp-ctl{position:relative;min-height:72px;padding:8px 6px;border-radius:15px;border:1px solid var(--linea);background:var(--vidrio2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:.9em;line-height:1.1;transition:transform .15s,background .25s,border-color .25s,color .25s,opacity .25s}
+.vrp-ctl:hover{border-color:var(--linea2);background:rgba(34,41,60,.9)}
+.vrp-ctl:active{transform:scale(.955)}
+.vrp-ctl svg{color:var(--p2);transition:color .25s}
+.vrp-ctl.is-act{background:var(--p);border-color:color-mix(in srgb,var(--p) 60%,#fff);color:#fff;box-shadow:0 8px 26px color-mix(in srgb,var(--p) 45%,transparent)}
+.vrp-ctl.is-act svg{color:#fff}
+.vrp-ctl:disabled{opacity:.38;pointer-events:none}
+.vrp-ctl small{position:absolute;top:6px;right:8px;font-size:.68em;font-weight:800;color:var(--mut);letter-spacing:.02em}
+.vrp-ctl.is-act small{color:rgba(255,255,255,.85)}
+
+/* ---------- Subtítulos del recorrido guiado ---------- */
+.vrp-sub{position:absolute;left:50%;bottom:calc(var(--dock,190px) + 18px);transform:translate(-50%,14px);width:min(820px,calc(100% - 36px));padding:16px 22px;text-align:center;opacity:0;transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1);pointer-events:none;border-radius:18px;background:rgba(6,8,13,.82);border:1px solid var(--linea);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.vrp-sub.is-on{opacity:1;transform:translate(-50%,0)}
+.vrp-sub b{display:block;font-size:.72em;letter-spacing:.16em;text-transform:uppercase;color:var(--p2);margin-bottom:6px}
+.vrp-sub span{display:block;font-size:1.22em;line-height:1.38;font-weight:600;text-wrap:balance}
+.vrp-sub i{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--p);border-radius:0 3px 3px 18px}
+
+/* Etiqueta que sigue al puntero (computadora) */
+.vrp-tip{position:absolute;left:0;top:0;padding:8px 13px;border-radius:10px;background:rgba(6,8,13,.9);border:1px solid var(--linea2);font-weight:700;font-size:.88em;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;will-change:transform}
+.vrp-tip.is-on{opacity:1}
+
+/* ---------- Disposición vertical / angosta (celular, tótem vertical) ---------- */
+.vrp--col{--u:clamp(13.5px,1.9vw + .55vh,30px)}
+.vrp-prod__nc{display:none;font-weight:700;font-size:.92em;line-height:1.15}
+.vrp--col .vrp-prods{left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 70px);transform:translateX(-50%);width:calc(100% - 20px);max-width:900px;flex-direction:row;gap:6px;padding:6px;max-height:none;border-radius:18px}
+.vrp--col .vrp-prods__t{display:none}
+.vrp--col .vrp-prod{gap:8px;min-height:clamp(52px,6.4vh,110px);width:auto;min-width:0;padding:6px 8px 6px 6px;flex:1 0 clamp(96px,24vw,260px)}
+.vrp--col .vrp-prod__img{width:clamp(38px,9.5vw,84px);height:clamp(38px,9.5vw,84px);border-radius:9px}
+.vrp--col .vrp-prod__n{display:none}
+.vrp--col .vrp-prod__nc{display:block}
+.vrp--col .vrp-prod__p{margin-top:4px;font-size:.72em;gap:5px}
+.vrp--col .vrp-prod__b{display:none}
+.vrp--col .vrp-prod__x{min-width:0}
+.vrp--col .vrp-prod__nc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrp--col .vrp-dock{width:calc(100% - 20px);bottom:max(10px,env(safe-area-inset-bottom));padding:8px;gap:6px}
+.vrp--col .vrp-btns{grid-template-columns:repeat(3,1fr);gap:7px}
+.vrp--col .vrp-ctl{min-height:clamp(64px,8.2vh,150px)}
+.vrp--col .vrp-prog{gap:8px;padding:0 0 0 6px;min-height:44px}
+.vrp--col .vrp-mini{padding:0 11px}
+.vrp--col .vrp-mini--pista span{display:none}
+.vrp--col .vrp-mini--pista{width:44px;justify-content:center;padding:0}
+.vrp--col .vrp-ficha.is-fin .vrp-medalla{width:42px;height:42px}
+.vrp--col .vrp-specs dt,.vrp--col .vrp-specs dd{padding:6px 0}
+.vrp--col .vrp-prog__t{font-size:.86em}
+.vrp--col .vrp-prog__b{display:none}
+.vrp--col .vrp-prog__t{flex:1;white-space:normal;line-height:1.2}
+.vrp--col .vrp-ficha{left:10px;right:10px;top:auto;bottom:calc(var(--dock,190px) + 8px);width:auto;max-height:min(36%,calc(100% - var(--dock,190px) - 220px));transform:translateY(26px);padding:14px 16px 13px;gap:7px}
+.vrp--col .vrp-ficha__d{font-size:.95em;line-height:1.4}
+.vrp--col .vrp-ben{padding:10px 12px;gap:10px}
+.vrp--col .vrp-ben span{line-height:1.32}
+.vrp--col .vrp-ficha.is-on{transform:none}
+.vrp--col .vrp-ficha__t{font-size:1.32em;padding-right:40px}
+.vrp--col .vrp-ficha.is-fin{max-height:min(64%,calc(100% - var(--dock,190px) - 120px))}
+.vrp--col .vrp-sub{bottom:calc(var(--dock,190px) + 10px);width:calc(100% - 20px);padding:13px 16px}
+.vrp--col .vrp-sub span{font-size:1.08em}
+.vrp--col .vrp-tip{display:none}
+
+/* Pantallas bajas en horizontal (celular acostado) */
+@media (max-height:520px){
+  .vrp:not(.vrp--col){--u:13px}
+  .vrp:not(.vrp--col) .vrp-ctl{min-height:64px;flex-direction:row;gap:8px}
+  .vrp:not(.vrp--col) .vrp-prog{display:none}
+  .vrp:not(.vrp--col) .vrp-prods,.vrp:not(.vrp--col) .vrp-ficha{max-height:calc(100% - 170px);transform:translateY(-62%)}
+  .vrp:not(.vrp--col) .vrp-ficha{transform:translate(24px,-62%)}
+  .vrp:not(.vrp--col) .vrp-ficha.is-on{transform:translate(0,-62%)}
+  .vrp:not(.vrp--col) .vrp-prod{min-height:60px}.vrp:not(.vrp--col) .vrp-prod__img{width:44px;height:44px}
+}
+
+/* ---------- Modo espectador (pantalla secundaria, sin interacción) ---------- */
+.vrp-esp{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#eef2fc}
+.vrp-esp.is-on{opacity:1}
+.vrp-esp__top{position:absolute;left:clamp(20px,4vw,64px);top:clamp(20px,4vh,56px);display:flex;flex-direction:column;gap:8px}
+.vrp-esp__ceja{font-size:clamp(11px,1vw,16px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--vr-p2,#8fb0ff)}
+.vrp-esp__t{font-size:clamp(24px,3.4vw,58px);font-weight:800;letter-spacing:-.01em;line-height:1.08;max-width:14em;text-wrap:balance}
+.vrp-esp .vrp-sub{bottom:clamp(26px,6vh,80px);--u:clamp(15px,1.5vw,26px);font-size:var(--u)}
+html.vrp-solo-espectador .s360vr-ov{display:none!important}
+
+/* ---------- Ajustes a elementos del kit para convivir con la barra ---------- */
+html body .s360vr-salir{display:none!important}
+html body .s360vr-capa .s360vr-toast,html body .s360vr-capa .s360vr-ayuda{bottom:calc(var(--vrp-dock,190px) + 26px)}
+html body .s360vr-capa .s360vr-toast{z-index:3}
+html.vrp-espera body .s360vr-capa .s360vr-toast{bottom:max(28px,env(safe-area-inset-bottom))}
+
+@media (prefers-reduced-motion:reduce){.vrp,.vrp *{transition-duration:.01s!important;animation:none!important}}
+.vrp-ficha>*{flex:none}
+
+/* Tamaños relativos: los botones heredan la escala de texto de la interfaz */
+.vrp button{font-size:inherit}
+.vrp-prod{font-size:.9em}
+.vrp--col .vrp-prod{font-size:1em}
+.vrp--col .vrp-ctl svg{width:1.75em;height:1.75em}
+.vrp--col .vrp-mini{min-height:max(44px,2.7em)}
+.vrp--col .vrp-mini svg{width:1.3em;height:1.3em}
+.vrp--col .vrp-mini--pista{width:max(44px,2.7em)}

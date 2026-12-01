@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Raspa y gana</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../kit/s360kit.css">
+<style>
+  /* ==================================================================
+     RASPA Y GANA · estilos propios
+     ================================================================== */
+
+  /* ---------- Tarjeta (se usa en la atracción y al raspar) ---------- */
+  .escena { position: relative; width: var(--bw); max-width: 100%; }
+  .boleto {
+    position: relative; width: 100%; container-type: inline-size;
+    border-radius: clamp(16px, 4.4cqw, 44px);
+    background:
+      radial-gradient(90% 60% at 18% 0%, color-mix(in srgb, var(--b2) 38%, transparent) 0%, transparent 70%),
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 16px),
+      repeating-linear-gradient(-45deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 16px),
+      linear-gradient(150deg, color-mix(in srgb, var(--b) 58%, #0a1230) 0%, color-mix(in srgb, var(--b) 20%, #050a1c) 100%);
+    box-shadow:
+      inset 0 0 0 1.5px color-mix(in srgb, var(--g) 85%, transparent),
+      inset 0 1px 0 2px rgba(255, 255, 255, .16),
+      0 40px 90px -30px rgba(0, 0, 0, .9),
+      0 0 120px -30px color-mix(in srgb, var(--b) 70%, transparent);
+  }
+  .boleto__in { padding: 5.2cqw 5.2cqw 4.4cqw; display: flex; flex-direction: column; gap: 3.6cqw; }
+  .boleto__in::before {                                    /* filete dorado interior */
+    content: ""; position: absolute; inset: 1.9cqw; border-radius: clamp(10px, 3cqw, 32px); pointer-events: none;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 46%, transparent);
+  }
+  .boleto__cab { display: flex; align-items: center; justify-content: space-between; gap: 3cqw; padding: 0 1.4cqw; }
+  .boleto__marca { --brand-h: 6cqw; font-size: max(10px, 3.5cqw); }
+  .boleto__serie { font-size: max(8px, 2.5cqw); letter-spacing: .18em; text-transform: uppercase; color: color-mix(in srgb, var(--g) 90%, #fff); font-weight: 700; white-space: nowrap; }
+  .boleto__zona {
+    position: relative; aspect-ratio: 16 / 9.4; border-radius: 3cqw; overflow: hidden; isolation: isolate;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--g) 80%, transparent), 0 0 0 1.1cqw rgba(0, 0, 0, .28), 0 2cqw 5cqw -1cqw rgba(0, 0, 0, .7);
+    touch-action: none;
+  }
+  .boleto__zona canvas.capa { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; transition: opacity .5s ease; }
+  .boleto__pie { display: flex; align-items: center; justify-content: space-between; gap: 3cqw; padding: 0 1.4cqw; font-size: max(9px, 2.7cqw); color: color-mix(in srgb, var(--fg) 78%, transparent); letter-spacing: .04em; }
+  .boleto__barras { flex: none; width: 21cqw; height: 4.4cqw; opacity: .6;
+    background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 9px, currentColor 9px 12px, transparent 12px 14px); }
+  .copos { position: absolute; left: -16%; top: -12%; width: 132%; height: 136%; pointer-events: none; z-index: 4; }
+
+  /* Lo que hay debajo de la capa metálica */
+  .oculto {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2cqw;
+    text-align: center; padding: 3cqw 5cqw; overflow: hidden;
+    background: radial-gradient(80% 90% at 50% 45%, color-mix(in srgb, var(--g) 26%, #0a1230) 0%, #070d22 100%);
+    color: #fff;
+  }
+  .oculto__rayos {
+    position: absolute; left: 50%; top: 50%; width: 170cqw; height: 170cqw; margin: -85cqw 0 0 -85cqw; z-index: -1;
+    background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--g) 22%, transparent) 0 5deg, transparent 5deg 12deg);
+    -webkit-mask-image: radial-gradient(closest-side, #000 0%, transparent 62%); mask-image: radial-gradient(closest-side, #000 0%, transparent 62%);
+    animation: rayos 40s linear infinite;
+  }
+  @keyframes rayos { to { transform: rotate(360deg); } }
+  .oculto__ic {
+    width: 12.5cqw; height: 12.5cqw; border-radius: 50%; display: grid; place-items: center; color: var(--on-g); flex: none;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--g) 60%, #fff) 0%, var(--g) 60%, color-mix(in srgb, var(--g) 70%, #3a2a08) 100%);
+    box-shadow: 0 0 0 .9cqw color-mix(in srgb, var(--g) 22%, transparent), 0 2cqw 5cqw rgba(0, 0, 0, .5);
+  }
+  .oculto__ic svg { width: 54%; height: 54%; }
+  .oculto__et { font-size: max(9px, 3cqw); font-weight: 800; letter-spacing: .34em; padding-left: .34em; text-transform: uppercase; color: color-mix(in srgb, var(--g) 80%, #fff); margin-top: .6cqw; }
+  .oculto__nombre { font-size: max(15px, 7.6cqw); font-weight: 800; letter-spacing: -.025em; line-height: 1.02; text-wrap: balance; text-shadow: 0 .6cqw 2cqw rgba(0, 0, 0, .6); }
+  .oculto__det { font-size: max(9px, 2.9cqw); color: rgba(255, 255, 255, .72); }
+  .oculto.is-sin { background: radial-gradient(80% 90% at 50% 45%, color-mix(in srgb, var(--b) 30%, #0a1230) 0%, #070d22 100%); }
+  .oculto.is-sin .oculto__rayos { background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--b2) 16%, transparent) 0 5deg, transparent 5deg 12deg); }
+  .oculto.is-sin .oculto__ic { background: linear-gradient(135deg, #ffffff 0%, #c5cedf 60%, #8d98b3 100%); color: #101a38; box-shadow: 0 0 0 .9cqw rgba(255, 255, 255, .12), 0 2cqw 5cqw rgba(0, 0, 0, .5); }
+  .oculto.is-sin .oculto__et { color: var(--b2); }
+  .oculto.is-sin .oculto__nombre { font-size: max(14px, 6.4cqw); }
+  .escena.is-revelada .oculto > :not(.oculto__rayos) { animation: revela .7s var(--spring) both; }
+  .escena.is-revelada .oculto__nombre { animation-delay: .08s !important; }
+  @keyframes revela { from { transform: scale(.82); } to { transform: none; } }
+
+  /* Moneda que raspa sola en la atracción */
+  .moneda {
+    position: absolute; left: 0; top: 0; width: 15%; aspect-ratio: 1; margin: -7.5% 0 0 -7.5%; border-radius: 50%; z-index: 5; pointer-events: none;
+    background: radial-gradient(circle at 34% 28%, #fff6d6 0%, color-mix(in srgb, var(--g) 90%, #fff) 26%, var(--g) 58%, color-mix(in srgb, var(--g) 58%, #2c1e04) 100%);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .34), inset 0 0 0 5px color-mix(in srgb, var(--g) 60%, #3a2a08), 0 14px 26px -8px rgba(0, 0, 0, .8);
+    opacity: 0; transition: opacity .35s ease; will-change: transform;
+  }
+  .moneda::after { content: ""; position: absolute; inset: 30%; transform: rotate(45deg); border-radius: 12%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--g) 50%, #3a2a08); background: color-mix(in srgb, var(--g) 80%, #fff); }
+  .moneda.is-on { opacity: 1; }
+
+  /* ---------- 1. Atracción ---------- */
+  #atraccion { cursor: pointer; }
+  .hero {
+    position: relative; width: 100%; height: 100%; max-width: 1560px;
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; align-items: center;
+    gap: clamp(14px, 3vmin, 44px);
+  }
+  .hero__marca { padding-top: clamp(4px, 1vmin, 14px); }
+  .hero__escena { position: relative; width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; }
+  .hero__escena .escena { --bw: min(82vw, 56vh); animation: flota 7s ease-in-out infinite alternate; }
+  @keyframes flota {
+    0% { transform: perspective(1500px) rotateX(7deg) rotateY(-9deg) rotateZ(-2.5deg) translate3d(0, 0, 0); }
+    100% { transform: perspective(1500px) rotateX(3deg) rotateY(7deg) rotateZ(1.5deg) translate3d(0, -2.2%, 0); }
+  }
+  .hero__txt { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.2vmin, 28px); }
+  .hero__txt .s360-lead-text { max-width: 30ch; }
+  .hero__cta { margin-top: clamp(4px, 1.4vmin, 20px); }
+  .premios-hoy { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(6px, 1.2vmin, 14px); }
+  .premios-hoy small { font-size: var(--t-micro); letter-spacing: .2em; text-transform: uppercase; color: var(--mut); font-weight: 700; margin-right: .4em; }
+  @media (min-aspect-ratio: 5/4) {
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: clamp(24px, 5vw, 96px); }
+    .hero__marca { grid-column: 1; justify-self: start; }
+    .hero__txt { grid-column: 1; grid-row: 2; align-items: flex-start; text-align: left; align-self: center; padding-bottom: 6vh; }
+    .hero__escena { grid-column: 2; grid-row: 1 / span 2; }
+    .hero__escena .escena { --bw: min(44vw, 86vh); }
+    .premios-hoy { justify-content: flex-start; }
+  }
+  @media (max-height: 700px) { .premios-hoy { display: none; } }
+
+  /* ---------- 2. Raspar ---------- */
+  .rasp { display: grid; width: 100%; height: 100%; max-width: 1500px; justify-items: center; align-content: center; gap: clamp(14px, 3.2vmin, 44px); }
+  .rasp__txt { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.6vmin, 20px); }
+  .rasp__txt .s360-h1 { max-width: 16ch; }
+  .rasp .escena { --bw: min(92vw, 62vh); }
+  .medidor { width: min(100%, 560px); display: grid; gap: .5em; }
+  .medidor__fila { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--t-micro); letter-spacing: .18em; text-transform: uppercase; color: var(--mut); font-weight: 700; }
+  .medidor__fila b { font-size: var(--t-h3); color: var(--fg); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .medidor__barra { position: relative; height: 8px; border-radius: 8px; background: var(--line); }
+  .medidor__barra i { position: absolute; inset: 0; border-radius: inherit; transform-origin: left center; transform: scaleX(0); background: linear-gradient(90deg, color-mix(in srgb, var(--g) 70%, #fff), var(--g)); transition: transform .25s var(--ease-out); }
+  .medidor__meta { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--fg); border-radius: 2px; opacity: .8; }
+  .pista {
+    position: absolute; left: 50%; top: 58%; z-index: 6; pointer-events: none; width: 13%; aspect-ratio: 1; margin: -6.5% 0 0 -6.5%;
+    border-radius: 50%; display: grid; place-items: center; color: #0b1530;
+    background: rgba(255, 255, 255, .92); box-shadow: 0 0 0 10px rgba(255, 255, 255, .18), 0 14px 30px -8px rgba(0, 0, 0, .7);
+    animation: pista 2.4s var(--ease) infinite; transition: opacity .3s;
+  }
+  .pista svg { width: 56%; height: 56%; }
+  .pista.is-off { opacity: 0; animation-play-state: paused; }
+  @keyframes pista {
+    0% { transform: translate3d(-170%, 60%, 0); } 25% { transform: translate3d(170%, -40%, 0); }
+    50% { transform: translate3d(-170%, 20%, 0); } 75% { transform: translate3d(170%, -80%, 0); } 100% { transform: translate3d(-170%, 60%, 0); }
+  }
+  @media (min-aspect-ratio: 5/4) {
+    .rasp { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); align-items: center; column-gap: clamp(24px, 5vw, 90px); }
+    .rasp__txt { align-items: flex-start; text-align: left; grid-column: 1; grid-row: 1; align-self: end; }
+    .rasp .medidor { grid-column: 1; grid-row: 2; justify-self: start; align-self: start; }
+    .rasp .escena { grid-column: 2; grid-row: 1 / span 2; --bw: min(52vw, 100vh); }
+  }
+
+  /* ---------- 3. Premio ---------- */
+  .gan { display: grid; width: 100%; max-width: 1400px; justify-items: center; align-items: center; gap: clamp(16px, 3.4vmin, 48px); }
+  .gan__a { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.8vmin, 22px); min-width: 0; }
+  .gan__tit { font-size: var(--t-h2); font-weight: 700; color: var(--mut); letter-spacing: -.01em; line-height: 1; }
+  .gan__premio {
+    font-size: clamp(2.4rem, min(12.5vw, 10vh), 8rem); font-weight: 800; letter-spacing: -.04em; line-height: .98; text-wrap: balance; max-width: 12ch;
+    background: linear-gradient(120deg, #fff3cf 0%, var(--g) 46%, color-mix(in srgb, var(--g) 72%, #5a3d08) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em;
+  }
+  .gan.is-sin .gan__premio { background: none; color: var(--fg); }
+  .gan__a .s360-lead-text { max-width: 30ch; }
+  .vale {
+    position: relative; display: flex; align-items: center; gap: clamp(14px, 2.6vmin, 34px); text-align: left;
+    width: 100%; padding: clamp(12px, 2.4vmin, 30px); border-radius: var(--r);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--g) 16%, var(--card)) 0%, var(--card) 62%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 60%, transparent), 0 40px 90px -40px color-mix(in srgb, var(--g) 70%, transparent);
+  }
+  .vale-caja { width: min(100%, 760px); container-type: inline-size; }
+  .vale .s360-qr { flex: none; }
+  .vale__datos { min-width: 0; display: grid; gap: .3em; }
+  .vale__datos small { font-size: var(--t-micro); letter-spacing: .2em; text-transform: uppercase; color: var(--g); font-weight: 700; }
+  .vale__folio { font-size: clamp(14px, calc((100cqw - var(--qrw, 240px) - 2 * clamp(12px, 2.4vmin, 30px) - clamp(14px, 2.6vmin, 34px)) / 10.9), 44px); font-weight: 800; letter-spacing: .02em; font-variant-numeric: tabular-nums; line-height: 1.05; white-space: nowrap; }
+  .vale__quien { font-size: var(--t-small); color: var(--mut); overflow: hidden; text-overflow: ellipsis; }
+  .gan.is-sin .vale { background: color-mix(in srgb, var(--card) 80%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+  .gan.is-sin .vale__datos small { color: var(--mut); }
+  .gan.is-sin .vale__folio { font-size: clamp(15px, 5cqw, 2.1rem); white-space: normal; letter-spacing: -.01em; }
+  .gan__c { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.4vmin, 16px); width: 100%; }
+  .gan__botones { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 2); }
+  .staff { overflow: hidden; }
+  .staff__fill { position: absolute; inset: 0; z-index: -1; border-radius: inherit; transform-origin: left center; transform: scaleX(0); background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 55%, transparent), color-mix(in srgb, var(--ok) 85%, transparent)); }
+  .staff.is-hold .staff__fill { transform: scaleX(1); transition: transform 1.5s linear; }
+  .staff.is-ok { color: #06281c; background: var(--ok); box-shadow: none; pointer-events: none; }
+  .gan__nota { font-size: var(--t-micro); letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
+  @media (min-aspect-ratio: 5/4) {
+    .gan { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 6vw, 110px); }
+    .gan__a { align-items: flex-start; text-align: left; grid-row: 1 / span 2; }
+    .gan__c { align-items: flex-start; }
+    .gan__botones { justify-content: flex-start; }
+    .vale-caja { align-self: end; }
+    .gan__c { align-self: start; }
+  }
+
+  /* Lista de folios en el panel de administración */
+  .folios { display: grid; gap: 10px; }
+  .folio { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--fg) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line); text-align: left; }
+  .folio b { display: block; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+  .folio span { display: block; color: var(--mut); font-size: var(--t-small); }
+  .folio.is-ok { opacity: .55; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__escena .escena, .oculto__rayos, .pista { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. ATRACCIÓN -->
+<section class="s360-screen" id="atraccion">
+  <div class="hero">
+    <div class="hero__marca s360-in" style="--i:0" data-s360-brand></div>
+    <div class="hero__escena s360-in" style="--i:1" aria-hidden="true"><div class="escena" id="demo"></div></div>
+    <div class="hero__txt">
+      <div class="s360-eyebrow s360-in" style="--i:2" data-s360-t="etiqueta"></div>
+      <h1 class="s360-title s360-in" style="--i:3" data-s360-t="titulo"></h1>
+      <p class="s360-lead-text s360-in" style="--i:4" data-s360-t="subtitulo"></p>
+      <div class="hero__cta s360-in" style="--i:5">
+        <button type="button" class="s360-btn s360-btn--lg s360-btn--latido" id="btn-comenzar"><span data-s360-t="comenzar"></span></button>
+      </div>
+      <div class="premios-hoy s360-in" style="--i:6" id="premios-hoy" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. RASPAR -->
+<section class="s360-screen" id="raspar">
+  <div class="rasp">
+    <div class="rasp__txt">
+      <div class="s360-eyebrow s360-in" style="--i:0" id="rasp-et"></div>
+      <h2 class="s360-h1 s360-in" style="--i:1" data-s360-t="rasparTitulo"></h2>
+      <p class="s360-lead-text s360-in" style="--i:2" data-s360-t="rasparTexto"></p>
+    </div>
+    <div class="escena s360-in" style="--i:3" id="mia"></div>
+    <div class="medidor s360-in" style="--i:4" aria-hidden="true">
+      <div class="medidor__fila"><span>Raspado</span><b id="pct">0 %</b></div>
+      <div class="medidor__barra"><i id="pct-barra"></i><span class="medidor__meta" id="pct-meta"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. PREMIO -->
+<section class="s360-screen" id="premio">
+  <div class="gan" id="gan">
+    <div class="gan__a">
+      <div class="s360-eyebrow s360-in" style="--i:0" id="gan-et"></div>
+      <div class="gan__tit s360-in" style="--i:1" id="gan-tit"></div>
+      <div class="gan__premio s360-in" style="--i:2" id="gan-premio"></div>
+      <p class="s360-lead-text s360-in" style="--i:3" id="gan-texto"></p>
+    </div>
+    <div class="vale-caja s360-in" style="--i:4"><div class="vale" id="vale">
+      <div class="s360-qr" id="vale-qr"></div>
+      <div class="vale__datos">
+        <small id="vale-et">Folio de canje</small>
+        <div class="vale__folio" id="vale-folio"></div>
+        <div class="vale__quien" id="vale-quien"></div>
+      </div>
+    </div></div>
+    <div class="gan__c s360-in" style="--i:5">
+      <div class="gan__botones">
+        <button type="button" class="s360-btn s360-btn--secundario staff" id="btn-entregado" data-s360-rapido data-s360-mudo><i class="staff__fill"></i><span id="btn-entregado-ic"></span><span id="btn-entregado-t">Premio entregado</span></button>
+        <button type="button" class="s360-btn" id="btn-terminar">Terminar</button>
+      </div>
+      <div class="gan__nota" id="gan-nota"></div>
+    </div>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="../kit/s360kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var C = window.S360_CONFIG || {};
+  S360.init(C);
+
+  var $ = function (id) { return document.getElementById(id); };
+  var T = C.textos || {}, TJ = C.tarjeta || {}, CJ = C.canje || {}, LIM = C.limite || {};
+  var UMBRAL = Math.max(20, Math.min(95, Number(TJ.porcentaje) || 55));
+  var tarjeta = null;                     // tarjeta en curso (ya con el premio decidido)
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function dos(n) { return ('0' + n).slice(-2); }
+  function cuatro(n) { return ('000' + n).slice(-4); }
+
+  /* ================================================================
+     La tarjeta: HTML + capa metálica en canvas
+     ================================================================ */
+  function armarEscena(caja, conMoneda) {
+    caja.innerHTML =
+      '<div class="boleto"><div class="boleto__in">' +
+        '<div class="boleto__cab"><div class="boleto__marca"></div><div class="boleto__serie"></div></div>' +
+        '<div class="boleto__zona"><div class="oculto"><div class="oculto__rayos"></div><div class="oculto__ic"></div><div class="oculto__et"></div><div class="oculto__nombre"></div><div class="oculto__det"></div></div>' +
+        '<canvas class="capa"></canvas>' + (conMoneda ? '' : '<div class="pista">' + S360.icon('toque') + '</div>') + '</div>' +
+        '<div class="boleto__pie"><span>' + esc(T.pieTarjeta || 'Raspa la zona metálica con el dedo') + '</span><i class="boleto__barras"></i></div>' +
+      '</div></div><canvas class="copos"></canvas>' + (conMoneda ? '<div class="moneda"></div>' : '');
+    S360.brand.mount(caja.querySelector('.boleto__marca'));
+  }
+  function pintarOculto(caja, o) {
+    var oc = caja.querySelector('.oculto');
+    oc.classList.toggle('is-sin', !o.esPremio);
+    oc.querySelector('.oculto__ic').innerHTML = S360.icon(o.esPremio ? 'regalo' : 'estrella');
+    oc.querySelector('.oculto__et').textContent = o.esPremio ? (T.ganasteTitulo || 'Ganaste') : 'Gracias por jugar';
+    oc.querySelector('.oculto__nombre').textContent = o.esPremio ? o.premio : (T.sinPremioTitulo || 'Sigue participando');
+    var det = oc.querySelector('.oculto__det'); det.textContent = o.detalle || ''; det.hidden = !o.detalle;
+    caja.querySelector('.boleto__serie').textContent = o.numero ? 'Tarjeta n.º ' + cuatro(o.numero) : 'Tarjeta de la suerte';
+  }
+
+  var PALETAS = {
+    plata: { tonos: ['#868d98', '#eef1f5', '#a2a9b4', '#fafbfc', '#939aa5', '#dde1e7', '#7c838e'], oscuro: '#2f343c', copos: ['#f6f8fb', '#c4cad3', '#8f97a3', '#e2e6ec'] },
+    oro: { tonos: ['#97732a', '#f6e3a4', '#b38c3a', '#fff4c9', '#a07a2c', '#ecd58e', '#83631e'], oscuro: '#3d2c0c', copos: ['#fff1c2', '#d9b862', '#a37d2d', '#f0d88f'] }
+  };
+  function lienzo() { return document.createElement('canvas'); }
+
+  /** Capa metálica que se raspa. caja: .escena ya armada. op: { texto, metal, grosor, alRevelar } */
+  function Capa(caja, op) {
+    var zona = caja.querySelector('.boleto__zona'), cv = zona.querySelector('.capa'), ctx = cv.getContext('2d');
+    var copos = caja.querySelector('.copos'), fx = copos.getContext('2d');
+    var tex = lienzo(), mask = lienzo(), ancha = lienzo(), banda = lienzo(), mini = lienzo(), copia = lienzo();
+    var mctx = mask.getContext('2d'), actx = ancha.getContext('2d');
+    mini.width = 48; mini.height = 30;
+    var nctx = mini.getContext('2d', { willReadFrequently: true });
+    var P = PALETAS[op.metal] || PALETAS.plata;
+    var W = 0, H = 0, dpr = 1, brocha = 30, sucio = true, wipe = null, listo = false, revelada = false;
+    var ox = 0, oy = 0, esc2 = 1;                         // posición de la zona dentro del lienzo de copos
+    var N = 180, cx = new Float32Array(N), cy = new Float32Array(N), cvx = new Float32Array(N), cvy = new Float32Array(N),
+      cr = new Float32Array(N), cvr = new Float32Array(N), cvida = new Float32Array(N), ctam = new Float32Array(N), ccol = new Uint8Array(N), sig = 0, vivos = 0, habia = false;
+
+    function textura() {
+      var c = tex.getContext('2d'), i, n, r = Math.random;
+      var g = c.createLinearGradient(0, 0, W, H * 0.85);
+      P.tonos.forEach(function (t, k) { g.addColorStop(k / (P.tonos.length - 1), t); });
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      /* cepillado horizontal */
+      for (i = 0, n = Math.round(H / dpr * 3.2); i < n; i++) {
+        var l = (0.12 + r() * 0.6) * W;
+        c.fillStyle = r() < 0.5 ? 'rgba(255,255,255,' + (0.03 + r() * 0.1).toFixed(3) + ')' : 'rgba(0,0,0,' + (0.02 + r() * 0.07).toFixed(3) + ')';
+        c.fillRect(r() * W - l / 2, r() * H, l, dpr * (r() < 0.8 ? 1 : 2));
+      }
+      /* grano fino */
+      for (i = 0, n = Math.round(W * H / (46 * dpr * dpr)); i < n; i++) {
+        c.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.11)';
+        c.fillRect(r() * W, r() * H, dpr, dpr);
+      }
+      /* trama de rombos grabados */
+      var paso = W / 13, t = paso * 0.13, fila = 0, x, y;
+      for (y = paso * 0.5; y < H; y += paso * 0.5, fila++) {
+        for (x = (fila % 2 ? paso : paso * 0.5); x < W; x += paso) {
+          c.fillStyle = 'rgba(255,255,255,.34)'; rombo(c, x, y + dpr, t);
+          c.fillStyle = 'rgba(0,0,0,.17)'; rombo(c, x, y, t);
+        }
+      }
+      /* placa central con el texto grabado */
+      var texto = String(op.texto || 'RASPA AQUÍ'), fs = H * 0.2;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      try { c.letterSpacing = Math.round(fs * 0.16) + 'px'; } catch (e) {}
+      c.font = '800 ' + fs + 'px Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+      var ancho = c.measureText(texto).width;
+      if (ancho > W * 0.74) { fs *= W * 0.74 / ancho; c.font = '800 ' + fs + 'px Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'; try { c.letterSpacing = Math.round(fs * 0.16) + 'px'; } catch (e) {} ancho = c.measureText(texto).width; }
+      var pw = Math.min(W * 0.9, ancho + fs * 1.5), ph = fs * 2.1, px = (W - pw) / 2, py = (H - ph) / 2;
+      var pg = c.createLinearGradient(0, py, 0, py + ph);
+      pg.addColorStop(0, 'rgba(255,255,255,.5)'); pg.addColorStop(0.5, 'rgba(255,255,255,.2)'); pg.addColorStop(1, 'rgba(0,0,0,.1)');
+      redondo(c, px, py, pw, ph, ph / 2); c.fillStyle = pg; c.fill();
+      c.lineWidth = dpr * 1.5; c.strokeStyle = 'rgba(0,0,0,.24)'; c.stroke();
+      redondo(c, px + dpr * 2, py + dpr * 2, pw - dpr * 4, ph - dpr * 4, ph / 2); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = dpr; c.stroke();
+      var tx = W / 2 + fs * 0.08;
+      c.fillStyle = 'rgba(255,255,255,.75)'; c.fillText(texto, tx, H / 2 + dpr * 1.6 + fs * 0.03);
+      c.globalAlpha = 0.8; c.fillStyle = P.oscuro; c.fillText(texto, tx, H / 2 + fs * 0.03); c.globalAlpha = 1;
+      try { c.letterSpacing = '0px'; } catch (e) {}
+      /* viñeta y biseles */
+      var v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.72);
+      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.3)');
+      c.fillStyle = v; c.fillRect(0, 0, W, H);
+      c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(0, 0, W, dpr * 2);
+      c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(0, H - dpr * 2, W, dpr * 2);
+      /* banda de brillo que recorre la capa */
+      banda.width = Math.max(2, Math.round(W * 0.42)); banda.height = H;
+      var b = banda.getContext('2d'), bg = b.createLinearGradient(0, 0, banda.width, 0);
+      bg.addColorStop(0, 'rgba(255,255,255,0)'); bg.addColorStop(0.42, 'rgba(255,255,255,.2)'); bg.addColorStop(0.5, 'rgba(255,255,255,.72)'); bg.addColorStop(0.58, 'rgba(255,255,255,.2)'); bg.addColorStop(1, 'rgba(255,255,255,0)');
+      b.fillStyle = bg; b.fillRect(0, 0, banda.width, H);
+    }
+    function rombo(c, x, y, t) { c.beginPath(); c.moveTo(x, y - t); c.lineTo(x + t, y); c.lineTo(x, y + t); c.lineTo(x - t, y); c.closePath(); c.fill(); }
+    function redondo(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+    function pinceles() {
+      mctx.lineCap = actx.lineCap = 'round'; mctx.lineJoin = actx.lineJoin = 'round';
+      mctx.strokeStyle = mctx.fillStyle = '#000';
+      actx.strokeStyle = actx.fillStyle = P.oscuro;
+    }
+    var api = {
+      /** Mide el lienzo y pinta la capa. Conserva lo ya raspado si cambia el tamaño. */
+      montar: function () {
+        var w = cv.clientWidth, h = cv.clientHeight;
+        if (!w || !h) return false;
+        var nd = Math.min(window.devicePixelRatio || 1, 2), nW = Math.round(w * nd), nH = Math.round(h * nd);
+        if (listo && nW === W && nH === H) { medirCopos(); return true; }
+        var habiaMask = listo && W && H;
+        if (habiaMask) { copia.width = W; copia.height = H; copia.getContext('2d').drawImage(mask, 0, 0); }
+        dpr = nd; W = nW; H = nH;
+        cv.width = tex.width = mask.width = ancha.width = W; cv.height = tex.height = mask.height = ancha.height = H;
+        brocha = Math.max(20 * dpr, W * (Number(op.grosor) || 11) / 100);
+        pinceles(); textura();
+        if (habiaMask) { mctx.drawImage(copia, 0, 0, W, H); actx.drawImage(copia, 0, 0, W, H); }
+        medirCopos();
+        listo = true; sucio = true;
+        return true;
+      },
+      listo: function () { return listo; },
+      medidas: function () { return { W: W, H: H, dpr: dpr }; },
+      /** Raspa un trazo (coordenadas en píxeles del lienzo). */
+      raspar: function (x0, y0, x1, y1, conCopos) {
+        if (!listo || revelada) return;
+        var dx = x1 - x0, dy = y1 - y0, d = Math.sqrt(dx * dx + dy * dy), i;
+        mctx.lineWidth = brocha; mctx.beginPath(); mctx.moveTo(x0, y0); mctx.lineTo(x1 + 0.01, y1); mctx.stroke();
+        actx.lineWidth = brocha + 7 * dpr; actx.beginPath(); actx.moveTo(x0, y0); actx.lineTo(x1 + 0.01, y1); actx.stroke();
+        /* borde irregular: pequeños toques alrededor del trazo */
+        for (i = 0; i < 6; i++) {
+          var k = Math.random(), a = Math.random() * 6.283, rr = brocha * (0.47 + Math.random() * 0.1), t = brocha * (0.03 + Math.random() * 0.075);
+          var qx = x0 + dx * k + Math.cos(a) * rr, qy = y0 + dy * k + Math.sin(a) * rr;
+          mctx.beginPath(); mctx.arc(qx, qy, t, 0, 6.283); mctx.fill();
+          actx.beginPath(); actx.arc(qx, qy, t + 2.5 * dpr, 0, 6.283); actx.fill();
+        }
+        if (conCopos) soltar(x1, y1, Math.min(5, 1 + Math.floor(d / (9 * dpr))), dx, dy);
+        sucio = true;
+      },
+      /** Porcentaje raspado (0 a 100). */
+      porcentaje: function () {
+        if (!listo) return 0;
+        if (revelada) return 100;
+        nctx.clearRect(0, 0, 48, 30); nctx.drawImage(mask, 0, 0, 48, 30);
+        var d = nctx.getImageData(0, 0, 48, 30).data, n = 0;
+        for (var i = 3; i < d.length; i += 4) if (d[i] > 110) n++;
+        return n / 1440 * 100;
+      },
+      /** Termina de descubrir con una onda desde (x, y) o desde el centro. */
+      revelar: function (x, y) {
+        if (!listo || wipe || revelada) return;
+        if (x === undefined) { x = W / 2; y = H / 2; }
+        wipe = { t0: performance.now(), x: x, y: y, R: Math.sqrt(W * W + H * H) + brocha };
+      },
+      revelada: function () { return revelada; },
+      /** Vuelve a cubrir la tarjeta (para la demostración). */
+      reiniciar: function () {
+        wipe = null; revelada = false;
+        if (!listo) return;
+        mctx.clearRect(0, 0, W, H); actx.clearRect(0, 0, W, H);
+        cv.style.opacity = '1'; sucio = true;
+      },
+      /** Un cuadro de animación. t en ms, dt en segundos. */
+      cuadro: function (t, dt) {
+        if (!listo) return;
+        if (wipe) {
+          var k = Math.max(0, Math.min(1, (t - wipe.t0) / 950)), e = 1 - Math.pow(1 - k, 3), r = e * wipe.R;
+          mctx.beginPath(); mctx.arc(wipe.x, wipe.y, r, 0, 6.283); mctx.fill();
+          actx.beginPath(); actx.arc(wipe.x, wipe.y, r + 8 * dpr, 0, 6.283); actx.fill();
+          for (var j = 0; j < 7; j++) {
+            var a = Math.random() * 6.283, qx = wipe.x + Math.cos(a) * r, qy = wipe.y + Math.sin(a) * r;
+            if (qx > 0 && qx < W && qy > 0 && qy < H) soltar(qx, qy, 1, Math.cos(a) * 30, Math.sin(a) * 30);
+          }
+          sucio = true;
+          if (k >= 1) { wipe = null; revelada = true; cv.style.opacity = '0'; if (op.alRevelar) op.alRevelar(); }
+        }
+        var fase = (t % 4300) / 1250, brillo = fase < 1 && !revelada;
+        if (sucio || brillo) {
+          sucio = false;
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+          ctx.clearRect(0, 0, W, H);
+          ctx.drawImage(tex, 0, 0);
+          if (brillo) {
+            ctx.globalCompositeOperation = 'source-atop';
+            ctx.setTransform(1, 0, -0.42, 1, -banda.width + fase * (W + banda.width * 2) + H * 0.21, 0);
+            ctx.drawImage(banda, 0, 0);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            sucio = fase + 0.02 >= 1;                       // un cuadro más para limpiar la banda
+          }
+          ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha = 0.5;
+          ctx.drawImage(ancha, 0, 0);                       // borde oscuro alrededor de lo raspado
+          ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1;
+          ctx.drawImage(mask, 0, 0);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+        if (vivos > 0 || habia) pintarCopos(dt);
+      }
+    };
+
+    /* ---- partículas de metal ---- */
+    function medirCopos() {
+      var w = copos.clientWidth, h = copos.clientHeight;
+      if (!w) return;
+      var fw = Math.round(w * dpr), fh = Math.round(h * dpr);
+      if (copos.width !== fw || copos.height !== fh) { copos.width = fw; copos.height = fh; }
+      var b = caja.querySelector('.boleto');                /* la zona se mide respecto a la tarjeta; los copos, respecto a la escena */
+      ox = b.offsetLeft + zona.offsetLeft - copos.offsetLeft;
+      oy = b.offsetTop + zona.offsetTop - copos.offsetTop;
+      esc2 = cv.clientWidth / W;
+    }
+    function soltar(x, y, n, dx, dy) {
+      var m = Math.sqrt(dx * dx + dy * dy) || 1;
+      for (var i = 0; i < n; i++) {
+        var k = sig; sig = (sig + 1) % N;
+        if (cvida[k] <= 0) vivos++;
+        cx[k] = ox + x * esc2 + (Math.random() - 0.5) * brocha * esc2 * 0.8;
+        cy[k] = oy + y * esc2 + (Math.random() - 0.5) * brocha * esc2 * 0.8;
+        var v = 60 + Math.random() * 190, a = Math.random() * 6.283;
+        cvx[k] = Math.cos(a) * v * 0.6 + dx / m * v * 0.7;
+        cvy[k] = Math.sin(a) * v * 0.6 + dy / m * v * 0.5 - 60;
+        cr[k] = Math.random() * 6.283; cvr[k] = (Math.random() - 0.5) * 16;
+        cvida[k] = 0.45 + Math.random() * 0.55; ctam[k] = 2 + Math.random() * 5.5; ccol[k] = (Math.random() * 4) | 0;
+      }
+    }
+    function pintarCopos(dt) {
+      fx.setTransform(1, 0, 0, 1, 0, 0);
+      fx.clearRect(0, 0, copos.width, copos.height);
+      habia = vivos > 0;
+      if (!habia) return;
+      for (var k = 0; k < N; k++) {
+        if (cvida[k] <= 0) continue;
+        cvida[k] -= dt;
+        if (cvida[k] <= 0) { vivos--; continue; }
+        cvy[k] += 900 * dt; cvx[k] *= 0.985;
+        cx[k] += cvx[k] * dt; cy[k] += cvy[k] * dt; cr[k] += cvr[k] * dt;
+        var co = Math.cos(cr[k]) * dpr, si = Math.sin(cr[k]) * dpr, s = ctam[k];
+        fx.setTransform(co, si, -si, co, cx[k] * dpr, cy[k] * dpr);
+        fx.globalAlpha = Math.min(1, cvida[k] * 4);
+        fx.fillStyle = P.copos[ccol[k]];
+        fx.fillRect(-s / 2, -s * 0.3, s, s * 0.6);
+      }
+      fx.globalAlpha = 1;
+    }
+    api.zona = zona; api.lienzo = cv;
+    return api;
+  }
+
+  /* ---------- Sonido de raspado (ruido filtrado que sigue la velocidad del dedo) ---------- */
+  var raspado = (function () {
+    var ac = null, g = null, f = null, reloj = 0;
+    function activo() { return !(S360.sfx.muted() || (C.sonido && C.sonido.efectos === false)); }
+    function crear() {
+      if (ac) return;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        ac = new AC();
+        var n = Math.floor(ac.sampleRate * 1.6), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0), env = 1;
+        for (var i = 0; i < n; i++) { if (i % 180 === 0) env = 0.25 + Math.random() * 0.75; d[i] = (Math.random() * 2 - 1) * env; }
+        var s = ac.createBufferSource(), hp = ac.createBiquadFilter();
+        s.buffer = buf; s.loop = true;
+        f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3200; f.Q.value = 0.8;
+        hp.type = 'highpass'; hp.frequency.value = 1100;
+        g = ac.createGain(); g.gain.value = 0;
+        s.connect(f); f.connect(hp); hp.connect(g); g.connect(ac.destination); s.start();
+      } catch (e) { ac = null; }
+    }
+    function callar() { if (ac && g) g.gain.setTargetAtTime(0, ac.currentTime, 0.035); }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) callar(); });
+    return {
+      iniciar: function () { if (!activo()) return; crear(); if (ac && ac.state === 'suspended') ac.resume(); },
+      mover: function (vel) {                              // vel: píxeles CSS recorridos en este evento
+        if (!ac || !activo()) return;
+        var k = Math.min(1, vel / 34), vol = (C.sonido && typeof C.sonido.volumen === 'number' ? C.sonido.volumen : 0.7);
+        g.gain.setTargetAtTime(0.03 + k * 0.2 * vol, ac.currentTime, 0.02);
+        f.frequency.setTargetAtTime(2300 + k * 2900, ac.currentTime, 0.03);
+        clearTimeout(reloj); reloj = setTimeout(callar, 80);
+      },
+      callar: callar
+    };
+  })();
+
+  /* ---------- Bucle de animación: solo corre con una capa en pantalla ---------- */
+  var enCuadro = null, raf = 0, antes = 0;
+  function bucle(t) {
+    raf = requestAnimationFrame(bucle);
+    var dt = Math.min(0.05, (t - antes) / 1000); antes = t;
+    if (enCuadro) enCuadro(t, dt);
+  }
+  function animar(fn) { enCuadro = fn; if (fn && !raf) { antes = performance.now(); raf = requestAnimationFrame(bucle); } if (!fn && raf) { cancelAnimationFrame(raf); raf = 0; } }
+
+  /* ================================================================
+     1. ATRACCIÓN: una tarjeta que se raspa sola
+     ================================================================ */
+  armarEscena($('demo'), true);
+  var demoCapa = null, demo = { t0: 0, lx: 0, ly: 0, fase: 0, n: 0 }, moneda = $('demo').querySelector('.moneda');
+  function premiosVisibles() { return S360.prizes.list().filter(function (p) { return p.esPremio !== false && !p.agotado && (p.peso === undefined || Number(p.peso) > 0); }); }
+  function siguienteDemo() {
+    var lista = premiosVisibles(), p = lista.length ? lista[demo.n++ % lista.length] : null;
+    pintarOculto($('demo'), p ? { esPremio: true, premio: p.nombre, detalle: p.detalle, numero: 0 } : { esPremio: false, numero: 0 });
+  }
+  function cuadroDemo(t, dt) {
+    if (!demoCapa) return;
+    if (!demoCapa.listo()) { if (!demoCapa.montar()) return; demo.t0 = t; demo.fase = 0; }
+    var m = demoCapa.medidas(), s = (t - demo.t0) / 1000, z = demoCapa.zona, cv = demoCapa.lienzo;
+    if (demo.fase === 0 && s > 0.9) { demo.fase = 1; demo.t0 = t; s = 0; demo.lx = -1; moneda.classList.add('is-on'); }
+    if (demo.fase === 1) {
+      var u = Math.min(1, s / 3.3), zig = Math.abs(((u * 3.6 + 0.5) % 2) - 1);
+      var x = m.W * (0.1 + 0.8 * zig), y = m.H * (0.2 + 0.6 * u) + Math.sin(u * 40) * m.H * 0.02;
+      if (demo.lx >= 0) demoCapa.raspar(demo.lx, demo.ly, x, y, true);
+      demo.lx = x; demo.ly = y;
+      var e = cv.clientWidth / m.W, b = $('demo').querySelector('.boleto');
+      moneda.style.transform = 'translate3d(' + (b.offsetLeft + z.offsetLeft + x * e) + 'px,' + (b.offsetTop + z.offsetTop + y * e) + 'px,0)';
+      if (u >= 1) { demo.fase = 2; demo.t0 = t; moneda.classList.remove('is-on'); demoCapa.revelar(x, y); $('demo').classList.add('is-revelada'); }
+    } else if (demo.fase === 2 && s > 3.4) {
+      demo.fase = 3; demo.t0 = t; demoCapa.reiniciar();
+    } else if (demo.fase === 3 && s > 0.7) {
+      $('demo').classList.remove('is-revelada'); siguienteDemo(); demo.fase = 0; demo.t0 = t;
+    }
+    demoCapa.cuadro(t, dt);
+  }
+  function iniciarDemo() {
+    siguienteDemo();
+    if (!demoCapa) demoCapa = Capa($('demo'), { texto: TJ.textoCapa, metal: TJ.metal, grosor: 13 });
+    else demoCapa.reiniciar();
+    $('demo').classList.remove('is-revelada'); moneda.classList.remove('is-on');
+    demo.fase = 0; demo.t0 = performance.now();
+    animar(cuadroDemo);
+    pintarPremiosHoy();
+  }
+  function pintarPremiosHoy() {
+    var caja = $('premios-hoy'), lista = premiosVisibles();
+    if (TJ.mostrarPremios === false || !lista.length) { caja.hidden = true; return; }
+    caja.innerHTML = '<small>' + esc(T.premiosTitulo || 'Premios de hoy') + '</small>' + lista.slice(0, 4).map(function (p) { return '<span class="s360-chip s360-chip--acento">' + esc(p.nombre) + '</span>'; }).join('');
+    caja.hidden = false;
+  }
+
+  /* ================================================================
+     2. PARTICIPAR: registro obligatorio → límite por correo → premio decidido → tarjeta
+     ================================================================ */
+  $('atraccion').addEventListener('click', participar);
+  function participacionesDe(correo, dia) {
+    correo = String(correo || '').trim().toLowerCase();
+    if (!correo) return 0;
+    return S360.data.leads().filter(function (l) {
+      return String(l.correo || '').trim().toLowerCase() === correo && (LIM.periodo === 'evento' || l.dia === dia);
+    }).length;
+  }
+  function participar() {
+    if (S360.screens.current() !== 'atraccion' || S360.lead.isOpen() || tarjeta) return;
+    S360.lead.open({ guardar: false }).then(function (reg) {
+      if (!reg || S360.screens.current() !== 'atraccion') return;
+      var max = LIM.tarjetasPorCorreo === undefined ? 1 : Number(LIM.tarjetasPorCorreo);
+      if (max > 0 && participacionesDe(reg.correo, reg.dia) >= max) {
+        S360.sfx.play('bad');
+        S360.modal.open({ titulo: T.yaParticipoTitulo || 'Este correo ya participó', texto: T.yaParticipoTexto || 'Cada persona recibe una tarjeta por día.', botones: [{ texto: 'Entendido', valor: true }], ancho: 640 });
+        return;
+      }
+      repartir(reg);
+    });
+  }
+  function nuevoFolio(n) {
+    var d = new Date(), abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    return String(CJ.prefijo || 'RG').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4) + '-' + dos(d.getMonth() + 1) + dos(d.getDate()) + '-' + cuatro(n) + '-' +
+      abc.charAt(Math.floor(Math.random() * abc.length)) + abc.charAt(Math.floor(Math.random() * abc.length));
+  }
+  function repartir(reg) {
+    /* El premio se decide AQUÍ, antes de raspar. draw() nunca entrega agotados; give() aparta la pieza. */
+    var elegido = S360.prizes.draw({ descontar: false });
+    var dado = elegido ? S360.prizes.give(elegido.id) : null;
+    var esPremio = !!(dado && dado.esPremio !== false);
+    var n = (Number(S360.data.get('consecutivo', 0)) || 0) + 1;
+    S360.data.set('consecutivo', n);
+    tarjeta = {
+      numero: n, nombre: reg.nombre || '', correo: reg.correo || '', esPremio: esPremio,
+      premio: esPremio ? dado.nombre : '', detalle: esPremio ? (dado.detalle || '') : '',
+      folio: esPremio ? nuevoFolio(n) : '', raspado: 0, entregado: false, revelada: false, empezo: false, dia: reg.dia, hora: reg.hora
+    };
+    /* El registro se guarda de inmediato, ya con su resultado: no se pierde aunque se recargue la página. */
+    var datos = { acepta: true };
+    ((C.registro && C.registro.campos) || []).forEach(function (c) { datos[c.id] = reg[c.id] === undefined ? '' : reg[c.id]; });
+    datos.resultado = esPremio ? 'Premio' : 'Sin premio'; datos.premio = tarjeta.premio; datos.folio = tarjeta.folio;
+    S360.data.saveLead(datos);
+    if (esPremio) {
+      var fs = S360.data.get('folios', []) || [];
+      fs.push({ folio: tarjeta.folio, nombre: tarjeta.nombre, correo: tarjeta.correo, premio: tarjeta.premio, dia: reg.dia, hora: reg.hora, entregado: '' });
+      S360.data.set('folios', fs);
+    }
+    S360.data.set('pendiente', tarjeta);
+    prepararTarjeta();
+    S360.screens.show('raspar');
+  }
+
+  /* ================================================================
+     3. RASPAR
+     ================================================================ */
+  armarEscena($('mia'), false);
+  var miCapa = null, dedos = {}, nDedos = 0, ultimaMedida = 0, pista = $('mia').querySelector('.pista');
+  function prepararTarjeta() {
+    pintarOculto($('mia'), tarjeta);
+    $('mia').classList.remove('is-revelada');
+    $('rasp-et').textContent = (T.rasparEtiqueta || 'Tu tarjeta está lista') + (tarjeta.nombre ? ', ' + tarjeta.nombre.split(/\s+/)[0] : '');
+    $('pct').textContent = '0 %'; $('pct-barra').style.transform = 'scaleX(0)'; $('pct-meta').style.left = UMBRAL + '%';
+    pista.classList.remove('is-off');
+    dedos = {}; nDedos = 0;
+    if (!miCapa) miCapa = Capa($('mia'), { texto: TJ.textoCapa, metal: TJ.metal, grosor: TJ.grosor, alRevelar: alRevelar });
+    miCapa.reiniciar();
+  }
+  function cuadroMio(t, dt) {
+    if (!miCapa) return;
+    if (!miCapa.listo() && !miCapa.montar()) return;
+    miCapa.cuadro(t, dt);
+  }
+  function medir(forzar) {
+    if (!tarjeta || tarjeta.revelada) return;
+    var ahora = performance.now();
+    if (!forzar && ahora - ultimaMedida < 130) return;
+    ultimaMedida = ahora;
+    var p = miCapa.porcentaje();
+    tarjeta.raspado = Math.round(p);
+    $('pct').textContent = Math.min(100, Math.round(p)) + ' %';
+    $('pct-barra').style.transform = 'scaleX(' + Math.min(1, p / 100) + ')';
+    if (p >= UMBRAL) {
+      tarjeta.revelada = true; raspado.callar();
+      S360.data.set('pendiente', tarjeta);            /* la pantalla de ganadores espera a este aviso para no anunciar el premio antes de tiempo */
+      $('pct').textContent = '100 %'; $('pct-barra').style.transform = 'scaleX(1)';
+      miCapa.revelar();
+      S360.sfx.play('whoosh');
+    }
+  }
+  (function eventos() {
+    var cv = $('mia').querySelector('canvas.capa'), rect = null, kx = 1, ky = 1, ultimoIdle = 0;
+    function pos(e, o) { o.x = (e.clientX - rect.left) * kx; o.y = (e.clientY - rect.top) * ky; }
+    var tmp = { x: 0, y: 0 };
+    cv.addEventListener('pointerdown', function (e) {
+      if (!tarjeta || tarjeta.revelada || !miCapa || !miCapa.listo()) return;
+      e.preventDefault();
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      rect = cv.getBoundingClientRect(); var m = miCapa.medidas(); kx = m.W / rect.width; ky = m.H / rect.height;
+      pos(e, tmp);
+      if (!dedos[e.pointerId]) nDedos++;
+      dedos[e.pointerId] = { x: tmp.x, y: tmp.y };
+      miCapa.raspar(tmp.x, tmp.y, tmp.x, tmp.y, true);
+      tarjeta.empezo = true; pista.classList.add('is-off');
+      raspado.iniciar(); raspado.mover(12);
+      medir();
+    });
+    cv.addEventListener('pointermove', function (e) {
+      var d = dedos[e.pointerId];
+      if (!d || !tarjeta || tarjeta.revelada) return;
+      var lista = e.getCoalescedEvents ? e.getCoalescedEvents() : null, total = 0;
+      if (!lista || !lista.length) lista = [e];
+      for (var i = 0; i < lista.length; i++) {
+        pos(lista[i], tmp);
+        var dx = tmp.x - d.x, dy = tmp.y - d.y;
+        total += Math.sqrt(dx * dx + dy * dy);
+        miCapa.raspar(d.x, d.y, tmp.x, tmp.y, true);
+        d.x = tmp.x; d.y = tmp.y;
+      }
+      raspado.mover(total / kx);
+      medir();
+      var ahora = performance.now();
+      if (ahora - ultimoIdle > 1500) { ultimoIdle = ahora; S360.idle.reset(); }   // raspar cuenta como actividad
+    });
+    function soltar(e) {
+      if (dedos[e.pointerId]) { delete dedos[e.pointerId]; nDedos = Math.max(0, nDedos - 1); }
+      if (!nDedos) raspado.callar();
+      medir(true);
+    }
+    cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar);
+  })();
+
+  function alRevelar() {
+    if (!tarjeta) return;
+    $('mia').classList.add('is-revelada');
+    tarjeta.raspado = 100;
+    if (tarjeta.esPremio) { S360.sfx.play('win'); S360.fx.confetti(); }
+    else S360.sfx.play('tap', { tono: 0.7 });
+    S360.screens.after(tarjeta.esPremio ? 2300 : 1900, mostrarPremio);
+  }
+
+  /* ================================================================
+     4. PREMIO: folio + QR + botón del personal
+     ================================================================ */
+  var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function mostrarPremio() {
+    if (!tarjeta || S360.screens.current() !== 'raspar') return;
+    var g = $('gan'), d = new Date(), lado = Math.round(Math.max(104, Math.min(230, Math.min(innerWidth, innerHeight) * 0.21)));
+    g.classList.toggle('is-sin', !tarjeta.esPremio);
+    $('vale-qr').innerHTML = ''; $('vale').hidden = false;
+    var b = $('btn-entregado');
+    b.classList.remove('is-ok', 'is-hold'); b.hidden = !tarjeta.esPremio;
+    $('btn-entregado-ic').innerHTML = S360.icon('check'); $('btn-entregado-t').textContent = 'Premio entregado';
+    if (tarjeta.esPremio) {
+      $('gan-et').textContent = (T.ganasteEtiqueta || 'Felicidades') + (tarjeta.nombre ? ', ' + tarjeta.nombre.split(/\s+/)[0] : '');
+      $('gan-tit').textContent = T.ganasteTitulo || 'Ganaste'; $('gan-tit').hidden = false;
+      $('gan-premio').textContent = tarjeta.premio;
+      $('gan-texto').textContent = T.ganasteTexto || '';
+      $('vale-et').textContent = 'Folio de canje';
+      $('vale-folio').textContent = tarjeta.folio;
+      $('vale-quien').textContent = tarjeta.nombre + ' · ' + d.getDate() + ' ' + MESES[d.getMonth()] + ', ' + dos(d.getHours()) + ':' + dos(d.getMinutes());
+      var contenido = CJ.url ? String(CJ.url) + encodeURIComponent(tarjeta.folio) : 'CANJE ' + tarjeta.folio + ' | ' + tarjeta.premio;
+      try { $('vale-qr').appendChild(S360.qr(contenido.slice(0, 200), lado)); } catch (e) { $('vale-qr').hidden = true; }
+      $('gan-nota').textContent = CJ.confirmar === 'toque' ? 'Botón para el personal del stand' : 'Personal del stand: mantén presionado para confirmar la entrega';
+    } else {
+      $('gan-et').textContent = T.sinPremioEtiqueta || 'Esta vez no hubo premio';
+      $('gan-tit').hidden = true;
+      $('gan-premio').textContent = T.sinPremioTitulo || 'Sigue participando';
+      $('gan-texto').textContent = T.sinPremioTexto || '';
+      $('gan-nota').textContent = '';
+      if (C.url) {
+        $('vale-et').textContent = 'Escanea con tu celular';
+        $('vale-folio').textContent = T.qrSinPremio || 'Conoce más';
+        $('vale-quien').textContent = String(C.url).replace(/^https?:\/\//, '');
+        try { $('vale-qr').appendChild(S360.qr(C.url, lado)); } catch (e) { $('vale').hidden = true; }
+      } else $('vale').hidden = true;
+    }
+    $('vale-qr').hidden = !$('vale-qr').firstChild;
+    $('vale').style.setProperty('--qrw', ($('vale-qr').hidden ? 0 : $('vale-qr').offsetWidth) + 'px');
+    S360.screens.show('premio');
+    var seg = Math.max(15, Number(CJ.segundosPantalla) || 60);
+    S360.idle.set(Math.max(seg, Number(C.inactividad) || 45));   // da tiempo de llamar al personal
+    S360.screens.after(seg * 1000, S360.screens.goHome);
+  }
+  function cerrarTarjeta(estado) {
+    if (!tarjeta) return;
+    var t = tarjeta; tarjeta = null;
+    S360.data.savePlay({
+      tarjeta: t.numero, nombre: t.nombre, correo: t.correo, resultado: t.esPremio ? 'Premio' : 'Sin premio', premio: t.premio, folio: t.folio,
+      raspado: (t.raspado || 0) + ' %', entregado: t.esPremio ? (t.entregado ? 'Sí' : 'No') : '', estado: estado
+    });
+    S360.data.set('pendiente', null);
+    raspado.callar();
+  }
+  function marcarEntregado(folio) {
+    var fs = S360.data.get('folios', []) || [], d = new Date(), ok = false;
+    fs.forEach(function (f) { if (f.folio === folio && !f.entregado) { f.entregado = dos(d.getHours()) + ':' + dos(d.getMinutes()); ok = true; } });
+    if (ok) S360.data.set('folios', fs);
+    return ok;
+  }
+  (function botonPersonal() {
+    var b = $('btn-entregado'), reloj = 0;
+    function entregar() {
+      if (!tarjeta || tarjeta.entregado || S360.screens.current() !== 'premio') return;
+      tarjeta.entregado = true; marcarEntregado(tarjeta.folio);
+      b.classList.remove('is-hold'); b.classList.add('is-ok');
+      $('btn-entregado-t').textContent = 'Entrega registrada';
+      S360.sfx.play('ok'); S360.toast('Premio entregado. Folio ' + tarjeta.folio, 'ok');
+      S360.screens.after(1600, S360.screens.goHome);
+    }
+    function cancelar() { clearTimeout(reloj); reloj = 0; b.classList.remove('is-hold'); }
+    if (CJ.confirmar === 'toque') { b.addEventListener('click', entregar); return; }
+    b.addEventListener('pointerdown', function (e) {
+      if (!tarjeta || tarjeta.entregado) return;
+      cancelar(); b.classList.add('is-hold'); S360.sfx.play('tick');
+      reloj = setTimeout(function () { reloj = 0; entregar(); }, 1500);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, cancelar); });
+    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  })();
+  $('btn-terminar').addEventListener('click', S360.screens.goHome);
+
+  /* ---------- Cambios de pantalla ---------- */
+  S360.screens.onShow('atraccion', iniciarDemo);
+  S360.screens.onShow('raspar', function () { animar(cuadroMio); });
+  S360.screens.onShow('premio', function () { animar(null); });
+  S360.screens.onHide('raspar', function (id, siguiente) { raspado.callar(); if (siguiente !== 'premio') cerrarTarjeta('Abandonada'); });
+  S360.screens.onHide('premio', function () { S360.idle.set(null); cerrarTarjeta('Completa'); });
+  S360.idle.onTimeout(function () { cerrarTarjeta(S360.screens.current() === 'premio' ? 'Completa' : 'Abandonada'); });
+  window.addEventListener('resize', function () {
+    requestAnimationFrame(function () { if (demoCapa && S360.screens.current() === 'atraccion') demoCapa.montar(); if (miCapa && S360.screens.current() === 'raspar') miCapa.montar(); });
+  });
+
+  /* Si la página se recargó con una tarjeta a medias, queda anotada como interrumpida. */
+  (function recuperar() {
+    var p = S360.data.get('pendiente', null);
+    if (p && p.numero) { tarjeta = p; cerrarTarjeta('Interrumpida'); }
+  })();
+
+  /* ---------- Panel de administración: folios ---------- */
+  function csvFolios() {
+    var fs = S360.data.get('folios', []) || [], q = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\r\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var out = ['Folio,Fecha,Hora,Nombre,Correo,Premio,Entregado'];
+    fs.forEach(function (f) { out.push([f.folio, f.dia, f.hora, f.nombre, f.correo, f.premio, f.entregado ? 'Sí, ' + f.entregado : 'No'].map(q).join(',')); });
+    var blob = new Blob(['﻿' + out.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'folios-' + (C.id || 'raspa') + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    S360.toast('Archivo de folios generado.', 'ok');
+  }
+  function verFolios() {
+    var fs = (S360.data.get('folios', []) || []).slice().reverse(), caja = document.createElement('div');
+    caja.className = 'folios';
+    if (!fs.length) caja.innerHTML = '<p class="s360-text s360-mut">Todavía no hay premios ganados.</p>';
+    fs.forEach(function (f) {
+      var fila = document.createElement('div'); fila.className = 'folio' + (f.entregado ? ' is-ok' : '');
+      fila.innerHTML = '<div><b>' + esc(f.folio) + '</b><span>' + esc(f.premio) + ' · ' + esc(f.nombre) + ' · ' + esc(f.dia) + ' ' + esc(f.hora) + '</span></div>';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 's360-btn s360-btn--sm' + (f.entregado ? ' s360-btn--fantasma is-disabled' : '');
+      b.textContent = f.entregado ? 'Entregado ' + f.entregado : 'Entregar';
+      b.addEventListener('click', function () {
+        if (marcarEntregado(f.folio)) { fila.classList.add('is-ok'); b.className = 's360-btn s360-btn--sm s360-btn--fantasma is-disabled'; b.textContent = 'Entregado'; S360.sfx.play('ok'); }
+      });
+      fila.appendChild(b); caja.appendChild(fila);
+    });
+    var marco = document.createElement('div'); marco.className = 's360-scroll'; marco.style.maxHeight = '56vh'; marco.appendChild(caja);
+    S360.modal.open({ titulo: 'Folios de premios', nodo: marco, botones: [{ texto: 'Cerrar', valor: true }], ancho: 860 });
+  }
+  S360.admin.addAction({ texto: 'Folios de premios', icono: 'regalo', fn: verFolios });
+  S360.admin.addAction({ texto: 'Exportar folios (CSV)', icono: 'descargar', fn: csvFolios });
+  S360.admin.addAction({ texto: 'Borrar folios', icono: 'basura', fn: function () {
+    S360.modal.confirm('Se borrará la lista de folios y el número de tarjeta volverá a empezar. Exporta los folios antes de continuar.', { titulo: '¿Borrar los folios?', si: 'Sí, borrar', no: 'Cancelar', peligro: true })
+      .then(function (ok) { if (ok) { S360.data.set('folios', []); S360.data.set('consecutivo', 0); S360.toast('Folios borrados.', 'ok'); } });
+  } });
+
+  if (S360.screens.current() === 'atraccion') iniciarDemo();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Recorrido virtual de planta</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#060b18">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;height:100%;background:#060b18}
+
+/* ---------- Tarjeta de información de estación (modo pantalla) ---------- */
+.vp-tarjeta{position:absolute;z-index:8;right:max(22px,env(safe-area-inset-right));top:50%;width:min(440px,calc(100% - 44px));max-height:calc(100% - 200px);
+  display:flex;flex-direction:column;gap:12px;padding:26px 28px 24px;border-radius:24px;
+  background:color-mix(in srgb,var(--vr-card,#0f1a36) 92%,transparent);border:1px solid var(--vr-line,#22305a);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 24px 70px rgba(2,6,18,.55);
+  opacity:0;transform:translate(28px,-50%);pointer-events:none;transition:opacity .28s ease,transform .42s cubic-bezier(.2,.8,.2,1)}
+.vp-tarjeta.is-on{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+.vp-tarjeta::before{content:"";position:absolute;left:28px;top:0;width:64px;height:4px;border-radius:0 0 4px 4px;background:var(--vr-p,#4f7dff)}
+.vp-et{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--vr-p2,#8fb0ff)}
+.vp-tit{margin:0;font-size:clamp(24px,2.5vw,31px);line-height:1.12;font-weight:800;letter-spacing:-.01em;color:var(--vr-fg,#eef2fc)}
+.vp-cuerpo{display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+.vp-lineas{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.vp-lineas li{position:relative;padding-left:18px;font-size:clamp(15px,1.25vw,17px);line-height:1.42;color:#c8d1ea}
+.vp-lineas li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:2px;background:var(--vr-p,#4f7dff);transform:rotate(45deg)}
+.vp-cifra{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:16px;background:color-mix(in srgb,var(--vr-p,#4f7dff) 14%,transparent);border:1px solid color-mix(in srgb,var(--vr-p,#4f7dff) 38%,transparent)}
+.vp-cifra b{font-size:clamp(30px,3vw,40px);line-height:1;font-weight:800;letter-spacing:-.02em;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vp-cifra span{font-size:15px;line-height:1.3;color:#c8d1ea}
+.vp-sub{display:flex;gap:12px;align-items:flex-start;min-height:66px;padding:12px 14px;border-radius:14px;background:rgba(4,8,20,.55);color:var(--vr-p2,#8fb0ff)}
+.vp-sub svg{flex:none;margin-top:1px}
+.vp-sub p{margin:0;font-size:15.5px;line-height:1.4;color:#eef2fc;font-weight:500}
+.vp-btns{display:flex;gap:10px;margin-top:4px}
+.vp-btn{appearance:none;flex:1 1 0;min-height:64px;padding:0 18px;border:0;border-radius:18px;background:var(--vr-p,#4f7dff);color:#fff;font:700 17px/1.1 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;touch-action:manipulation;transition:transform .15s,filter .2s;box-shadow:0 10px 28px color-mix(in srgb,var(--vr-p,#4f7dff) 34%,transparent)}
+.vp-btn:active{transform:scale(.97)} .vp-btn:hover{filter:brightness(1.08)}
+.vp-btn:focus-visible,.vp-guia:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.vp-btn--sec{flex:0 0 auto;min-width:112px;background:color-mix(in srgb,var(--vr-p,#4f7dff) 12%,transparent);border:1px solid color-mix(in srgb,var(--vr-p,#4f7dff) 50%,transparent);color:var(--vr-fg,#eef2fc);box-shadow:none}
+.vp-tarjeta--final .vp-lineas li{padding-left:0;font-size:clamp(16px,1.35vw,18px)} .vp-tarjeta--final .vp-lineas li::before{display:none}
+.vp-tarjeta--final .vp-btns{flex-wrap:wrap} .vp-tarjeta--final .vp-btn--sec{flex:1 1 auto}
+
+/* ---------- Botón fijo: siguiente estación ---------- */
+.vp-guia{position:absolute;z-index:7;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));min-height:60px;padding:0 20px 0 22px;border-radius:999px;border:0;
+  background:var(--vr-p,#4f7dff);color:#fff;font:700 16px/1.1 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:none;align-items:center;gap:10px;cursor:pointer;pointer-events:auto;touch-action:manipulation;
+  box-shadow:0 12px 30px color-mix(in srgb,var(--vr-p,#4f7dff) 40%,transparent);transition:transform .15s,filter .2s}
+.vp-guia.is-on{display:inline-flex} .vp-guia:active{transform:scale(.97)} .vp-guia:hover{filter:brightness(1.08)}
+
+/* Celular y pantallas verticales: la tarjeta es una hoja inferior */
+@media (max-width:760px),(orientation:portrait){
+  .vp-tarjeta{left:10px;right:10px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:auto;max-height:58%;padding:20px 20px 18px;gap:10px;transform:translateY(36px)}
+  .vp-tarjeta.is-on{transform:none} .vp-tarjeta::before{left:20px}
+  .vp-tit{font-size:clamp(21px,5.6vw,34px)} .vp-lineas li{font-size:clamp(14.5px,3.7vw,22px)} .vp-cifra b{font-size:clamp(28px,7.4vw,48px)} .vp-cifra span{font-size:clamp(13.5px,3.4vw,20px)} .vp-sub p{font-size:clamp(14px,3.6vw,21px)} .vp-sub{min-height:58px}
+  .vp-btn{min-height:64px;font-size:clamp(16px,3.9vw,22px)} .vp-btn--sec{min-width:96px}
+  .vp-guia{font-size:15px;padding:0 16px 0 18px}
+}
+@media (max-width:430px){ .s360vr-salir span{display:none} }
+@media (max-height:520px){ .vp-tarjeta{max-height:calc(100% - 90px);padding:16px 20px} .vp-sub{min-height:0} }
+html.s360vr-en-vr .vp-tarjeta,html.s360vr-en-vr .vp-guia{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.vp-tarjeta{transition-duration:.01s}}
+</style>
+
+<!-- three.js local (sin CDN) -->
+<script type="importmap">
+{ "imports": {
+    "three": "../kit/vendor/three.module.js",
+    "three/addons/": "../kit/vendor/jsm/"
+} }
+</script>
+</head>
+<body>
+<!-- 1) Configuración del cliente (lo único que se edita)  2) La experiencia -->
+<script src="config.js"></script>
+<script type="module" src="main.js"></script>
+<noscript>Activa JavaScript para ver esta experiencia.</noscript>
+</body>
+</html>
