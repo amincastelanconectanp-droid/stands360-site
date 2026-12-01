@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Memorama de productos</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../kit/s360kit.css">
+<style>
+  /* ==================================================================
+     MEMORAMA DE PRODUCTOS · estilos propios
+     ================================================================== */
+
+  /* ---------- Carta (se usa en la atracción y en el juego) ---------- */
+  .carta {
+    position: relative; aspect-ratio: 4 / 5; width: 100%;
+    perspective: 900px; container-type: inline-size;
+    touch-action: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .carta__in {
+    position: absolute; inset: 0; transform-style: preserve-3d;
+    transition: transform .56s cubic-bezier(.3, 1.25, .45, 1);
+    will-change: transform;
+  }
+  .carta.is-up .carta__in { transform: rotateY(180deg); }
+  .carta:active:not(.is-up) .carta__in { transform: scale(.955); }
+  .carta__cara {
+    position: absolute; inset: 0; border-radius: 9cqw; overflow: hidden;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+    box-shadow: 0 1.5cqw 3cqw -1cqw rgba(0, 0, 0, .55), 0 6cqw 12cqw -6cqw rgba(0, 0, 0, .7);
+  }
+
+  /* Reverso de marca */
+  .carta__rev {
+    background:
+      radial-gradient(60% 46% at 50% 50%, color-mix(in srgb, var(--b2) 34%, transparent) 0%, transparent 100%),
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, .055) 0 1px, transparent 1px 7cqw),
+      repeating-linear-gradient(-45deg, rgba(255, 255, 255, .055) 0 1px, transparent 1px 7cqw),
+      linear-gradient(155deg, color-mix(in srgb, var(--b) 78%, #0a1230) 0%, color-mix(in srgb, var(--b) 34%, #050a1c) 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 1.5cqw 3cqw -1cqw rgba(0, 0, 0, .55), 0 6cqw 12cqw -6cqw rgba(0, 0, 0, .7);
+    display: grid; place-items: center;
+  }
+  .carta__rev::before {                                   /* marco dorado fino */
+    content: ""; position: absolute; inset: 6cqw; border-radius: 5cqw;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 75%, transparent);
+  }
+  .carta__rev::after {                                    /* brillo diagonal */
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(120deg, rgba(255, 255, 255, .2) 0%, transparent 32%, transparent 70%, rgba(255, 255, 255, .06) 100%);
+  }
+  .carta__sello { position: relative; display: grid; justify-items: center; gap: 7cqw; z-index: 1; }
+  .carta__rombo {
+    width: 26cqw; height: 26cqw; transform: rotate(45deg); border-radius: 3cqw;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--g) 100%, #fff 0%) 0%, color-mix(in srgb, var(--g) 62%, #3a2a08) 100%);
+    box-shadow: 0 0 0 1.6cqw color-mix(in srgb, var(--g) 26%, transparent), 0 3cqw 8cqw rgba(0, 0, 0, .45);
+    position: relative;
+  }
+  .carta__rombo::after { content: ""; position: absolute; inset: 26%; border-radius: 1.5cqw; background: color-mix(in srgb, var(--b) 55%, #060b18); }
+  .carta__marca {
+    font-size: max(7px, 6.4cqw); font-weight: 800; letter-spacing: .34em; text-transform: uppercase;
+    color: rgba(255, 255, 255, .92); padding-left: .34em; white-space: nowrap;
+  }
+
+  /* Frente */
+  .carta__fr {
+    transform: rotateY(180deg);
+    background: linear-gradient(180deg, #ffffff 0%, #eef2fb 58%, #dfe6f6 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 6cqw 5cqw 6.5cqw; color: #0b1530;
+  }
+  .carta__foto { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; display: grid; place-items: center; }
+  .carta__foto img { width: 100%; height: 100%; object-fit: contain; }
+  .carta__icono {
+    width: 58cqw; height: 58cqw; border-radius: 50%; display: grid; place-items: center; color: #fff;
+    background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--b2) 90%, #fff) 0%, var(--b) 46%, color-mix(in srgb, var(--b) 60%, #050a1c) 100%);
+    box-shadow: inset 0 0 0 1.4cqw rgba(255, 255, 255, .22), 0 0 0 1px color-mix(in srgb, var(--g) 80%, transparent), 0 5cqw 9cqw -3cqw rgba(8, 18, 50, .5);
+  }
+  .carta__icono svg { width: 52%; height: 52%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .carta__nombre {
+    position: relative; flex: none; margin-top: 3cqw; text-align: center;
+    font-size: max(9px, 8.6cqw); line-height: 1.12; font-weight: 750; letter-spacing: -.01em;
+    min-height: 2.24em; display: grid; place-items: center; text-wrap: balance;
+  }
+  .carta__ok {
+    position: absolute; top: 4.5cqw; right: 4.5cqw; width: 17cqw; height: 17cqw; border-radius: 50%;
+    display: grid; place-items: center; color: #1a1305;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--g) 70%, #fff) 0%, var(--g) 100%);
+    box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, .3);
+    transform: scale(0); transition: transform .4s var(--spring) .25s;
+  }
+  .carta__ok svg { width: 62%; height: 62%; }
+  .carta.is-hecha .carta__ok { transform: scale(1); }
+  .carta.is-hecha .carta__fr { box-shadow: inset 0 0 0 max(2px, 1.4cqw) var(--g), 0 0 9cqw -1cqw color-mix(in srgb, var(--g) 80%, transparent), 0 6cqw 12cqw -6cqw rgba(0, 0, 0, .7); }
+  .carta.is-hecha { cursor: default; animation: carta-par .6s var(--ease-out) .18s both; }
+  .carta.is-error .carta__in { animation: carta-no .42s ease .22s both; }
+  @keyframes carta-par { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  @keyframes carta-no {
+    0%, 100% { transform: rotateY(180deg) translateX(0); }
+    25% { transform: rotateY(180deg) translateX(3.5%); }
+    75% { transform: rotateY(180deg) translateX(-3.5%); }
+  }
+
+  /* ---------- 1. Atracción ---------- */
+  #atraccion { cursor: pointer; }
+  .hero {
+    position: relative; width: 100%; height: 100%; max-width: 1560px;
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; align-items: center;
+    gap: clamp(14px, 3.2vmin, 44px);
+  }
+  .hero__marca { padding-top: clamp(4px, 1vmin, 14px); }
+  .hero__mesa { position: relative; width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; }
+  .mesa {
+    --w: min(80vw, 52vh);
+    position: relative; width: var(--w);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--w) * .045);
+    transform: perspective(1400px) rotateX(24deg) rotateZ(-7deg);
+    animation: mesa-flota 9s ease-in-out infinite alternate;
+    transform-style: preserve-3d;
+  }
+  .mesa::before {                                          /* resplandor bajo el tablero */
+    content: ""; position: absolute; inset: -18% -22%; z-index: -1; border-radius: 50%;
+    background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--b) 46%, transparent) 0%, transparent 70%);
+    filter: blur(10px);
+  }
+  .mesa .carta { cursor: inherit; }
+  @keyframes mesa-flota {
+    0% { transform: perspective(1400px) rotateX(24deg) rotateZ(-7deg) translate3d(0, 0, 0); }
+    100% { transform: perspective(1400px) rotateX(19deg) rotateZ(-4deg) translate3d(0, -2.5%, 0); }
+  }
+  .hero__txt { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.2vmin, 28px); }
+  .hero__txt .s360-title { max-width: 13ch; }
+  .hero__txt .s360-lead-text { max-width: 30ch; }
+  .hero__cta { margin-top: clamp(6px, 1.6vmin, 22px); }
+  .hero__datos { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 1.4vmin, 16px); }
+  @media (min-aspect-ratio: 5/4) {
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: auto minmax(0, 1fr); column-gap: clamp(24px, 5vw, 96px); }
+    .hero__marca { grid-column: 1; justify-self: start; }
+    .hero__txt { grid-column: 1; grid-row: 2; align-items: flex-start; text-align: left; align-self: center; padding-bottom: 6vh; }
+    .hero__mesa { grid-column: 2; grid-row: 1 / span 2; }
+    .hero__datos { justify-content: flex-start; }
+    .mesa { --w: min(40vw, 62vh); }
+  }
+  @media (max-height: 560px) { .hero__datos { display: none; } }
+
+  /* ---------- 2. Elegir nivel ---------- */
+  .niveles { display: grid; gap: clamp(12px, 2.2vmin, 28px); width: 100%; max-width: 1280px; grid-template-columns: 1fr; }
+  .nivel {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; text-align: left;
+    gap: clamp(14px, 2.6vmin, 34px); padding: clamp(16px, 2.8vmin, 36px); min-height: 96px; width: 100%;
+  }
+  .nivel__mini { display: grid; gap: 3px; width: clamp(56px, 9vmin, 104px); }
+  .nivel__mini i { aspect-ratio: 4 / 5; border-radius: 2.5px; background: linear-gradient(160deg, var(--b2), var(--b)); opacity: .9; }
+  .nivel__mini i:nth-child(3n) { background: linear-gradient(160deg, color-mix(in srgb, var(--g) 80%, #fff), var(--g)); }
+  .nivel__nombre { font-size: var(--t-h2); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+  .nivel__desc { color: var(--mut); font-size: var(--t-small); margin-top: .3em; }
+  .nivel__dato { text-align: right; white-space: nowrap; }
+  .nivel__dato b { display: block; font-size: var(--t-h2); line-height: 1; font-weight: 800; }
+  .nivel__dato span { font-size: var(--t-micro); letter-spacing: .16em; text-transform: uppercase; color: var(--mut); }
+  @media (min-aspect-ratio: 5/4) and (min-width: 900px) {
+    .niveles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .nivel { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: clamp(24px, 4.4vmin, 56px) clamp(16px, 2.4vmin, 32px); gap: clamp(14px, 2.4vmin, 28px); }
+    .nivel__mini { width: clamp(84px, 13vmin, 150px); }
+    .nivel__dato { text-align: center; }
+  }
+
+  /* ---------- 3. Juego ---------- */
+  #juego { padding: 0; }
+  .hud {
+    position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--pad) * .7 + var(--safe-t)); z-index: 3;
+    display: flex; align-items: flex-end; gap: clamp(12px, 3.4vmin, 56px);
+    padding-right: clamp(70px, 9vmin, 110px);              /* deja libre la esquina del panel de administración */
+  }
+  .hud__dato { text-align: left; min-width: 0; }
+  .hud__dato span { display: block; font-size: var(--t-micro); letter-spacing: .16em; text-transform: uppercase; color: var(--mut); white-space: nowrap; }
+  .hud__dato b { display: block; font-size: var(--t-h2); line-height: 1.1; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .hud__dato--pts { margin-left: auto; text-align: right; }
+  .hud__dato--pts b { color: var(--g); }
+  .barra { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--pad) * .7 + var(--safe-t) + clamp(58px, 8.6vmin, 100px)); height: 5px; border-radius: 5px; background: var(--line); overflow: hidden; z-index: 3; }
+  .barra i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--b), var(--b2)); transform-origin: left center; }
+  .barra.is-poco i { background: linear-gradient(90deg, #e5475a, #ff8a96); }
+  .tablero {
+    position: absolute; left: var(--pad); right: var(--pad);
+    top: calc(var(--pad) * .7 + var(--safe-t) + clamp(76px, 11.4vmin, 132px)); bottom: calc(var(--pad) * .7 + var(--safe-b) + 1.9rem);
+    display: grid; place-content: center;
+  }
+  .tablero .carta { opacity: 0; transform: translate3d(0, 34px, 0) scale(.9); }
+  .tablero.is-listo .carta { opacity: 1; transform: none; transition: opacity .45s var(--ease-out), transform .55s var(--ease-out); transition-delay: calc(var(--n) * 28ms); }
+  .tablero.is-jugando .carta { transition: none; }
+  .tablero .carta.is-hecha { opacity: 1; transform: none; }
+
+  .aviso-previa {
+    position: absolute; left: 50%; bottom: calc(var(--pad) * .7 + var(--safe-b) + 2.2rem); z-index: 6;
+    transform: translate3d(-50%, 30px, 0); opacity: 0; pointer-events: none;
+    display: flex; align-items: center; gap: .8em; padding: .7em 1.3em; border-radius: 999px; white-space: nowrap;
+    font-weight: 700; font-size: var(--t-body);
+    background: color-mix(in srgb, var(--card) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 55%, transparent), 0 24px 60px -20px rgba(0, 0, 0, .8);
+    transition: opacity .35s var(--ease), transform .45s var(--ease-out);
+  }
+  .aviso-previa.is-on { opacity: 1; transform: translate3d(-50%, 0, 0); }
+  .aviso-previa b { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--g); color: var(--on-g); font-variant-numeric: tabular-nums; }
+
+  .combo {
+    position: absolute; left: 50%; top: calc(var(--pad) * .7 + var(--safe-t) + clamp(84px, 12.4vmin, 146px)); z-index: 7;
+    transform: translate3d(-50%, -12px, 0) scale(.7); opacity: 0; pointer-events: none;
+    padding: .34em 1em; border-radius: 999px; font-weight: 800; font-size: var(--t-h3); white-space: nowrap;
+    color: var(--on-g); background: linear-gradient(135deg, color-mix(in srgb, var(--g) 70%, #fff), var(--g));
+    box-shadow: 0 16px 40px -12px color-mix(in srgb, var(--g) 80%, transparent);
+  }
+  .combo.is-on { animation: combo 1.25s var(--ease-out) both; }
+  @keyframes combo {
+    0% { opacity: 0; transform: translate3d(-50%, -12px, 0) scale(.7); }
+    16% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1.08); }
+    26%, 78% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+    100% { opacity: 0; transform: translate3d(-50%, -10px, 0) scale(.96); }
+  }
+
+  /* Ficha de beneficio */
+  .ficha-capa {
+    position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: var(--pad);
+    background: color-mix(in srgb, var(--bg) 80%, transparent);   /* sin desenfoque: fluido también en equipos modestos */
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .28s var(--ease), visibility 0s linear .28s;
+  }
+  .ficha-capa.is-on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .28s var(--ease), visibility 0s; }
+  .ficha {
+    position: relative; width: min(100%, 880px); overflow: hidden; text-align: left;
+    display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: stretch;
+    border-radius: var(--r); background: linear-gradient(160deg, color-mix(in srgb, var(--card) 100%, #fff 4%), var(--card));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 60%, transparent), 0 50px 120px -30px rgba(0, 0, 0, .9), 0 0 90px -30px color-mix(in srgb, var(--g) 70%, transparent);
+    transform: translate3d(0, 26px, 0) scale(.94); transition: transform .5s var(--spring);
+  }
+  .ficha-capa.is-on .ficha { transform: none; }
+  .ficha__img { position: relative; display: grid; place-items: center; padding: clamp(14px, 2.6vmin, 34px); background: linear-gradient(180deg, #ffffff 0%, #e6ecf8 100%); min-height: clamp(150px, 26vmin, 300px); }
+  .ficha__img img { width: 100%; height: 100%; max-height: clamp(130px, 26vmin, 290px); object-fit: contain; }
+  .ficha__img .carta__icono { width: clamp(96px, 18vmin, 190px); height: clamp(96px, 18vmin, 190px); box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .22), 0 0 0 1px var(--g), 0 18px 30px -12px rgba(8, 18, 50, .5); }
+  .ficha__txt { padding: clamp(18px, 3.4vmin, 46px); display: flex; flex-direction: column; justify-content: center; gap: clamp(6px, 1.2vmin, 14px); }
+  .ficha__et { display: flex; align-items: center; gap: .6em; font-size: var(--t-micro); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--g); }
+  .ficha__et svg { width: 1.5em; height: 1.5em; }
+  .ficha__nombre { font-size: var(--t-small); font-weight: 700; color: var(--mut); letter-spacing: .02em; }
+  .ficha__ben { font-size: var(--t-h2); line-height: 1.1; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+  .ficha__dato { font-size: var(--t-small); color: var(--mut); }
+  .ficha__pts { margin-top: .3em; font-size: var(--t-small); font-weight: 800; color: var(--g); font-variant-numeric: tabular-nums; }
+  .ficha__reloj { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: color-mix(in srgb, var(--g) 22%, transparent); }
+  .ficha__reloj i { display: block; height: 100%; background: var(--g); transform-origin: left center; transform: scaleX(1); }
+  .ficha-capa.is-on .ficha__reloj i { transform: scaleX(0); transition: transform var(--dur, 2s) linear; }
+  @media (max-aspect-ratio: 4/5) {
+    .ficha { grid-template-columns: 1fr; width: min(100%, 620px); }
+    .ficha__txt { text-align: center; align-items: center; }
+  }
+
+  /* ---------- 4. Resultado ---------- */
+  .res { display: grid; width: 100%; max-width: 1320px; gap: clamp(16px, 3.4vmin, 48px); justify-items: center; align-items: center; }
+  .res__a, .res__b { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.2vmin, 28px); width: 100%; min-width: 0; }
+  .estrellas { display: flex; align-items: flex-end; gap: clamp(8px, 1.8vmin, 22px); }
+  .estrella { width: clamp(52px, 11vmin, 132px); height: clamp(52px, 11vmin, 132px); position: relative; }
+  .estrella:nth-child(2) { width: clamp(64px, 13.6vmin, 164px); height: clamp(64px, 13.6vmin, 164px); }
+  .estrella:nth-child(1) { transform: rotate(-8deg); }
+  .estrella:nth-child(3) { transform: rotate(8deg); }
+  .estrella svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .estrella .base { fill: color-mix(in srgb, var(--line) 70%, transparent); stroke: var(--line); stroke-width: .6; stroke-linejoin: round; }
+  .estrella .oro { opacity: 0; transform: scale(.2) rotate(-40deg); transform-origin: 50% 54%; transform-box: fill-box; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--g) 80%, transparent)); }
+  .estrella.is-on .oro { animation: estrella .7s var(--spring) both; }
+  @keyframes estrella { from { opacity: 0; transform: scale(.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
+  .res__pts { font-size: clamp(3.4rem, min(19vw, 15vh), 11rem); font-weight: 800; letter-spacing: -.045em; line-height: .92; font-variant-numeric: tabular-nums; }
+  .res__pts-et { font-size: var(--t-small); letter-spacing: .28em; text-transform: uppercase; color: var(--mut); font-weight: 700; margin-top: -.2em; }
+  .res__bono { margin-top: .7em; font-size: var(--t-small); font-weight: 700; color: var(--g); min-height: 1.4em; }
+  .datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: 760px; border-radius: var(--r-sm); overflow: hidden; background: color-mix(in srgb, var(--card) 80%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+  .datos div { padding: clamp(10px, 1.8vmin, 22px) 6px; text-align: center; box-shadow: inset 1px 0 0 var(--line); min-width: 0; }
+  .datos div:first-child { box-shadow: none; }
+  .datos b { display: block; font-size: var(--t-h3); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .datos span { display: block; font-size: var(--t-micro); letter-spacing: .1em; text-transform: uppercase; color: var(--mut); margin-top: .2em; }
+  .premio {
+    display: flex; align-items: center; gap: clamp(14px, 2.4vmin, 28px); width: 100%; max-width: 760px; text-align: left;
+    padding: clamp(14px, 2.6vmin, 30px); border-radius: var(--r-sm);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--g) 20%, var(--card)) 0%, var(--card) 60%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 55%, transparent), 0 30px 70px -40px color-mix(in srgb, var(--g) 80%, transparent);
+  }
+  .premio.is-sin { background: color-mix(in srgb, var(--card) 80%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+  .premio__ic { flex: none; width: clamp(54px, 8vmin, 88px); height: clamp(54px, 8vmin, 88px); border-radius: 50%; display: grid; place-items: center; color: var(--on-g); background: linear-gradient(135deg, color-mix(in srgb, var(--g) 70%, #fff), var(--g)); }
+  .premio.is-sin .premio__ic { background: var(--line); color: var(--fg); }
+  .premio__ic svg { width: 52%; height: 52%; }
+  .premio small { display: block; font-size: var(--t-micro); letter-spacing: .18em; text-transform: uppercase; color: var(--g); font-weight: 700; margin-bottom: .2em; }
+  .premio.is-sin small { color: var(--mut); }
+  .premio p { font-size: var(--t-small); color: var(--mut); margin-top: .25em; }
+  @media (min-aspect-ratio: 5/4) {
+    .res { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 6vw, 110px); }
+    .res__b { align-items: stretch; }
+    .res__b .s360-btn { align-self: flex-start; }
+  }
+
+  /* ---------- 5. Mejores ---------- */
+  .final { display: grid; gap: clamp(16px, 3vmin, 44px); width: 100%; max-width: 1280px; align-items: center; grid-template-columns: 1fr; }
+  .qr { display: flex; align-items: center; gap: clamp(14px, 2.4vmin, 28px); max-width: 760px; width: 100%; margin-inline: auto; padding: clamp(14px, 2.4vmin, 28px); }
+  @media (min-aspect-ratio: 5/4) and (min-width: 900px) {
+    .final { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+    .qr { flex-direction: column; text-align: center; padding: clamp(24px, 4vmin, 48px); }
+    .qr .s360-stack { align-items: center; }
+  }
+  @media (max-height: 900px) and (max-width: 520px) { .qr { display: none; } }
+  @media (max-height: 820px) and (min-aspect-ratio: 5/4) { #mejores .s360-stack--lg { gap: calc(var(--u) * 3); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carta__in { transition-duration: .01s; }
+    .mesa { animation: none; }
+    .tablero.is-listo .carta { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. ATRACCIÓN -->
+<section class="s360-screen" id="atraccion">
+  <div class="hero">
+    <div class="hero__marca s360-in" style="--i:0" data-s360-brand></div>
+    <div class="hero__mesa s360-in" style="--i:1" aria-hidden="true"><div class="mesa" id="mesa"></div></div>
+    <div class="hero__txt">
+      <div class="s360-eyebrow s360-in" style="--i:2" data-s360-t="etiqueta"></div>
+      <h1 class="s360-title s360-in" style="--i:3" data-s360-t="titulo"></h1>
+      <p class="s360-lead-text s360-in" style="--i:4" data-s360-t="subtitulo"></p>
+      <div class="hero__cta s360-in" style="--i:5">
+        <button type="button" class="s360-btn s360-btn--lg s360-btn--latido" id="btn-comenzar"><span data-s360-t="comenzar"></span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. ELEGIR NIVEL -->
+<section class="s360-screen" id="nivel">
+  <div class="s360-stack s360-stack--lg">
+    <div class="s360-stack s360-stack--sm">
+      <div class="s360-eyebrow s360-in" style="--i:0" data-s360-t="etiqueta"></div>
+      <h2 class="s360-h1 s360-in" style="--i:1" data-s360-t="nivelTitulo"></h2>
+      <p class="s360-lead-text s360-in" style="--i:2" data-s360-t="nivelSubtitulo"></p>
+    </div>
+    <div class="niveles" id="niveles"></div>
+    <div class="s360-in" style="--i:6">
+      <button type="button" class="s360-btn s360-btn--fantasma" id="btn-volver">Regresar</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. JUEGO -->
+<section class="s360-screen" id="juego">
+  <div class="hud">
+    <div class="hud__dato"><span>Tiempo</span><b id="hud-tiempo">0:00</b></div>
+    <div class="hud__dato"><span>Pares</span><b id="hud-pares">0/8</b></div>
+    <div class="hud__dato"><span>Intentos</span><b id="hud-mov">0</b></div>
+    <div class="hud__dato hud__dato--pts"><span>Puntos</span><b id="hud-pts">0</b></div>
+  </div>
+  <div class="barra" id="barra-caja" aria-hidden="true"><i id="barra"></i></div>
+  <div class="combo" id="combo" aria-hidden="true"></div>
+  <div class="tablero" id="tablero"></div>
+  <div class="aviso-previa" id="previa" aria-live="polite"><span data-s360-t="previa"></span><b id="previa-n">3</b></div>
+  <div class="ficha-capa" id="ficha-capa">
+    <div class="ficha" id="ficha">
+      <div class="ficha__img" id="ficha-img"></div>
+      <div class="ficha__txt">
+        <div class="ficha__et"><span id="ficha-check"></span><span data-s360-t="parEncontrado"></span></div>
+        <div class="ficha__nombre" id="ficha-nombre"></div>
+        <div class="ficha__ben" id="ficha-ben"></div>
+        <div class="ficha__dato" id="ficha-dato"></div>
+        <div class="ficha__pts" id="ficha-pts"></div>
+      </div>
+      <div class="ficha__reloj"><i id="ficha-reloj"></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. RESULTADO -->
+<section class="s360-screen" id="resultado">
+  <div class="res">
+    <div class="res__a">
+      <div class="s360-eyebrow s360-in" style="--i:0" id="res-et"></div>
+      <div class="estrellas s360-in" style="--i:1" id="estrellas" role="img" aria-label="Estrellas obtenidas"></div>
+      <div class="s360-in" style="--i:2">
+        <div class="res__pts" id="res-pts">0</div>
+        <div class="res__pts-et">puntos</div>
+        <div class="res__bono" id="res-bono"></div>
+      </div>
+    </div>
+    <div class="res__b">
+      <div class="datos s360-in" style="--i:3">
+        <div><b id="d-tiempo">0:00</b><span>Tiempo</span></div>
+        <div><b id="d-mov">0</b><span>Intentos</span></div>
+        <div><b id="d-err">0</b><span>Errores</span></div>
+        <div><b id="d-combo">0</b><span>Mejor racha</span></div>
+      </div>
+      <div class="premio s360-in" style="--i:4" id="res-premio">
+        <div class="premio__ic" id="res-premio-ic"></div>
+        <div>
+          <small id="res-premio-et"></small>
+          <div class="s360-h3" id="res-premio-nombre"></div>
+          <p id="res-premio-det"></p>
+        </div>
+      </div>
+      <div class="s360-in" style="--i:5">
+        <button type="button" class="s360-btn s360-btn--lg" id="btn-continuar">Continuar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. MEJORES DEL DÍA -->
+<section class="s360-screen" id="mejores">
+  <div class="s360-stack s360-stack--lg">
+    <div class="s360-stack s360-stack--sm">
+      <div class="s360-eyebrow s360-in" style="--i:0">Tabla del día</div>
+      <h2 class="s360-h1 s360-in" style="--i:1" data-s360-t="mejoresTitulo"></h2>
+    </div>
+    <div class="final">
+      <div class="s360-in" style="--i:2" id="tabla"></div>
+      <div class="s360-card qr s360-in" style="--i:3" id="qr-caja" hidden>
+        <div class="s360-qr" id="qr"></div>
+        <div class="s360-stack s360-stack--izq s360-stack--sm">
+          <div class="s360-h3" data-s360-t="qrTitulo"></div>
+          <p class="s360-text s360-small" data-s360-t="qrTexto"></p>
+        </div>
+      </div>
+    </div>
+    <div class="s360-row s360-in" style="--i:4">
+      <button type="button" class="s360-btn s360-btn--secundario" id="btn-otra">Jugar de nuevo</button>
+      <button type="button" class="s360-btn" id="btn-terminar">Terminar</button>
+    </div>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="../kit/s360kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var C = window.S360_CONFIG || {};
+  S360.init(C);
+
+  var $ = function (id) { return document.getElementById(id); };
+  var T = C.textos || {}, J = C.juego || {}, PT = J.puntos || {};
+  var PRODUCTOS = (C.productos || []).slice(0, 10);
+  var NIVELES = J.niveles || { medio: { nombre: 'Clásico', pares: 8, tiempoLimite: 120, tiempoMeta: 90 } };
+  var ORDEN = ['facil', 'medio', 'dificil'].filter(function (k) { return NIVELES[k] && NIVELES[k].pares <= PRODUCTOS.length; });
+  if (!ORDEN.length) { ORDEN = ['unico']; NIVELES = { unico: { nombre: 'Memorama', pares: Math.max(2, Math.min(PRODUCTOS.length, 8)), tiempoLimite: 120, tiempoMeta: 90 } }; }
+  var P = null;                         // partida en curso
+  var registroPrevio = null;            // registro tomado antes de jugar (si aplica)
+
+  /* Dibujos para cartas sin foto */
+  var ICONOS = {
+    garantia: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.700-7-5.500-7-10V6l7-3z"/><path d="M9 12l2.200 2.200L15.200 10"/>',
+    soporte: '<path d="M4 13v-1a8 8 0 0116 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.500"/><rect x="17" y="13" width="4" height="6" rx="1.500"/><path d="M19 19c0 1.700-1.600 3-3.500 3H13"/>',
+    envio: '<path d="M2.500 6.500h10.500v9.500H2.500z"/><path d="M13 9.500h4.300l3.200 3.200V16H13z"/><circle cx="6.500" cy="17.500" r="2"/><circle cx="17" cy="17.500" r="2"/>',
+    refacciones: '<circle cx="12" cy="12" r="3"/><path d="M12 2.800l1.300 2.600 2.700.700 2.400-1.500 1.900 1.900-1.500 2.400.700 2.700 2.600 1.300v0l-2.600 1.300-.700 2.700 1.500 2.400-1.900 1.900-2.400-1.500-2.700.700L12 21.200l-1.300-2.600-2.700-.700-2.400 1.500-1.900-1.900 1.500-2.400-.700-2.700L2.800 12l2.600-1.300.700-2.700-1.500-2.400 1.900-1.900 2.400 1.500 2.700-.700z"/>',
+    energia: '<path d="M13 2.500L5 13.500h6L10 21.500l8.500-11.500h-6z"/>',
+    calidad: '<circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7 21.500l5-2.800 5 2.800-1.500-8"/><path d="M10 9l1.400 1.400L14.200 7.600"/>'
+  };
+  function svgIcono(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONOS[n] || ICONOS.calidad) + '</svg>'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function imagen(p) {
+    return p.foto ? '<img src="' + esc(FOTOS[p.foto] || p.foto) + '" alt="" draggable="false">' : '<div class="carta__icono">' + svgIcono(p.icono) + '</div>';
+  }
+  function htmlCarta(p) {
+    return '<div class="carta__in">' +
+      '<div class="carta__cara carta__rev"><div class="carta__sello"><div class="carta__rombo"></div><div class="carta__marca">' + esc(S360.brand.name()) + '</div></div></div>' +
+      '<div class="carta__cara carta__fr"><div class="carta__foto">' + imagen(p) + '</div><div class="carta__nombre">' + esc(p.nombre) + '</div><div class="carta__ok">' + S360.icon('check') + '</div></div>' +
+      '</div>';
+  }
+  function barajar(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function reloj(seg) { seg = Math.max(0, Math.floor(seg)); return Math.floor(seg / 60) + ':' + ('0' + (seg % 60)).slice(-2); }
+  function miles(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  /* Precarga de fotos. De paso se quita la sombra tenue de fondo que traen algunos renders
+     (sobre la carta blanca se vería como un rectángulo gris). Se apaga con juego.limpiarFotos: false. */
+  var FOTOS = {};
+  function prepararFoto(p) {
+    return new Promise(function (listo) {
+      if (!p.foto) return listo();
+      var im = new Image();
+      im.onerror = function () { listo(); };
+      im.onload = function () {
+        if (J.limpiarFotos === false) return listo();
+        try {
+          var k = Math.min(1, 640 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+          var x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
+          var d = x.getImageData(0, 0, c.width, c.height), q = d.data;
+          for (var i = 3; i < q.length; i += 4) { var a = q[i]; if (a < 250) q[i] = a <= 60 ? 0 : a >= 150 ? a : Math.round((a - 60) / 90 * a); }
+          x.putImageData(d, 0, 0);
+          c.toBlob(function (b) { if (b) FOTOS[p.foto] = URL.createObjectURL(b); listo(); }, 'image/png');
+        } catch (e) { listo(); }
+      };
+      im.src = p.foto;
+    });
+  }
+  Promise.all(PRODUCTOS.map(prepararFoto)).then(function () { if (S360.screens.current() === 'atraccion') armarDemo(); });
+
+  /* ================================================================
+     1. ATRACCIÓN: un mini tablero que se juega solo
+     ================================================================ */
+  var demo = { cartas: [], paso: 0, orden: [] };
+  function armarDemo() {
+    var mesa = $('mesa'), tres = barajar(PRODUCTOS.slice(0, Math.min(6, PRODUCTOS.length))).slice(0, 3);
+    var seis = barajar(tres.concat(tres).map(function (p, i) { return { p: p, k: PRODUCTOS.indexOf(p), i: i }; }));
+    mesa.innerHTML = '';
+    demo.cartas = seis.map(function (c) {
+      var el = document.createElement('div');
+      el.className = 'carta'; el.innerHTML = htmlCarta(c.p);
+      mesa.appendChild(el);
+      return { el: el, k: c.k };
+    });
+    /* orden de volteo: par por par */
+    demo.orden = [];
+    var vistos = {};
+    demo.cartas.forEach(function (c, i) {
+      if (vistos[c.k] !== undefined) return;
+      vistos[c.k] = i;
+      for (var j = i + 1; j < demo.cartas.length; j++) if (demo.cartas[j].k === c.k) { demo.orden.push(i, j); break; }
+    });
+    demo.paso = 0;
+  }
+  function pasoDemo() {
+    var n = demo.orden.length;
+    if (demo.paso < n) {
+      var c = demo.cartas[demo.orden[demo.paso]];
+      c.el.classList.add('is-up');
+      if (demo.paso % 2 === 1) {
+        var a = demo.cartas[demo.orden[demo.paso - 1]];
+        setTimeout(function () { a.el.classList.add('is-hecha'); c.el.classList.add('is-hecha'); }, 380);
+      }
+    } else if (demo.paso === n + 2) {
+      demo.cartas.forEach(function (x) { x.el.classList.remove('is-up', 'is-hecha'); });
+    } else if (demo.paso >= n + 3) {
+      armarDemo(); return;
+    }
+    demo.paso++;
+  }
+  S360.screens.onShow('atraccion', function () {
+    armarDemo();
+    S360.screens.every(820, pasoDemo);
+  });
+  if (S360.screens.current() === 'atraccion') { armarDemo(); S360.screens.every(820, pasoDemo); }
+
+  $('atraccion').addEventListener('click', comenzar);
+  function comenzar() {
+    if (S360.screens.current() !== 'atraccion' || S360.lead.isOpen()) return;
+    registroPrevio = null;
+    if (S360.lead.when() === 'antes') {
+      S360.lead.open().then(function (reg) {
+        if (S360.screens.current() !== 'atraccion') return;
+        if (!reg && C.registro && C.registro.permitirOmitir === false) return;
+        registroPrevio = reg;
+        elegir();
+      });
+    } else elegir();
+  }
+  function elegir() {
+    if (J.elegirNivel !== false && ORDEN.length > 1) S360.screens.show('nivel');
+    else jugar(NIVELES[J.nivel] && ORDEN.indexOf(J.nivel) >= 0 ? J.nivel : ORDEN[Math.min(1, ORDEN.length - 1)]);
+  }
+
+  /* ================================================================
+     2. NIVELES
+     ================================================================ */
+  var nivelDesde = 0;                    // evita que un doble toque en el inicio elija nivel sin querer
+  S360.screens.onShow('nivel', function () { nivelDesde = performance.now(); });
+  (function pintarNiveles() {
+    var caja = $('niveles');
+    ORDEN.forEach(function (k, n) {
+      var N = NIVELES[k], cartas = N.pares * 2, cols = cartas === 12 ? 4 : cartas === 16 ? 4 : 5, mini = '';
+      for (var i = 0; i < cartas; i++) mini += '<i></i>';
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 's360-card s360-card--tocable nivel s360-in'; b.style.setProperty('--i', 3 + n);
+      b.setAttribute('data-nivel', k);
+      b.innerHTML = '<div class="nivel__mini" style="grid-template-columns:repeat(' + cols + ',1fr)">' + mini + '</div>' +
+        '<div><div class="nivel__nombre">' + esc(N.nombre) + '</div><div class="nivel__desc">' + esc(N.descripcion || '') + '</div></div>' +
+        '<div class="nivel__dato"><b>' + N.pares + '</b><span>pares</span></div>';
+      b.addEventListener('click', function () { if (S360.screens.current() === 'nivel' && performance.now() - nivelDesde > 900) jugar(k); });
+      caja.appendChild(b);
+    });
+  })();
+  $('btn-volver').addEventListener('click', S360.screens.goHome);
+
+  /* ================================================================
+     3. JUEGO
+     ================================================================ */
+  var tablero = $('tablero');
+
+  /* Acomoda la cuadrícula al espacio disponible (vertical u horizontal) */
+  function acomodar() {
+    if (!P) return;
+    var r = { width: tablero.clientWidth, height: tablero.clientHeight }, n = P.cartas.length;   // sin transformaciones de la transición
+    if (!r.width || !r.height) return;
+    var hueco = Math.max(6, Math.min(20, Math.min(r.width, r.height) * 0.02));
+    var mejor = null;
+    for (var cols = 2; cols <= n; cols++) {
+      if (n % cols) continue;
+      var fil = n / cols;
+      var w = Math.min((r.width - hueco * (cols - 1)) / cols, ((r.height - hueco * (fil - 1)) / fil) * 0.8);
+      if (!mejor || w > mejor.w) mejor = { w: w, cols: cols };
+    }
+    var w2 = Math.floor(Math.min(mejor.w, 300));
+    tablero.style.gridTemplateColumns = 'repeat(' + mejor.cols + ', ' + w2 + 'px)';
+    tablero.style.gap = Math.round(hueco) + 'px';
+  }
+  var pendienteAjuste = 0;
+  window.addEventListener('resize', function () {
+    cancelAnimationFrame(pendienteAjuste);
+    pendienteAjuste = requestAnimationFrame(acomodar);
+  });
+
+  function jugar(nivelId) {
+    var N = NIVELES[nivelId] || NIVELES[ORDEN[0]];
+    var elegidos = PRODUCTOS.slice(0, N.pares);
+    var mazo = barajar(elegidos.concat(elegidos).map(function (p) { return { par: PRODUCTOS.indexOf(p), p: p, arriba: false, hecha: false, vista: false, el: null }; }));
+    P = {
+      nivelId: nivelId, N: N, cartas: mazo, registro: registroPrevio,
+      activa: false, abierta: -1, pendiente: null, relojError: 0,
+      inicio: 0, pausado: 0, pausaDesde: 0, mov: 0, err: 0, racha: 0, rachaMax: 0, hechos: 0, puntos: 0,
+      ficha: null, terminada: false
+    };
+    tablero.className = 'tablero'; tablero.innerHTML = '';
+    mazo.forEach(function (c, i) {
+      var el = document.createElement('div');
+      el.className = 'carta'; el.style.setProperty('--n', i);
+      el.innerHTML = htmlCarta(c.p);
+      el.addEventListener('pointerdown', function (e) { e.preventDefault(); tocar(i); });
+      c.el = el; tablero.appendChild(el);
+    });
+    $('hud-tiempo').textContent = N.tiempoLimite ? reloj(N.tiempoLimite) : '0:00';
+    $('hud-pares').textContent = '0/' + N.pares;
+    $('hud-mov').textContent = '0'; $('hud-pts').textContent = '0';
+    $('barra').style.transform = 'scaleX(1)';
+    $('barra-caja').hidden = !N.tiempoLimite; $('barra-caja').classList.remove('is-poco');
+    $('ficha-capa').classList.remove('is-on'); $('previa').classList.remove('is-on'); $('combo').classList.remove('is-on');
+    S360.screens.show('juego');
+    requestAnimationFrame(function () { acomodar(); });
+    S360.screens.after(520, function () {
+      acomodar();
+      tablero.classList.add('is-listo');
+      S360.sfx.play('whoosh');
+      var espera = 500 + mazo.length * 28;
+      var previa = Math.max(0, Number(J.vistaPrevia) || 0);
+      if (!previa) return S360.screens.after(espera, activar);
+      S360.screens.after(espera, function () {
+        if (!P) return;
+        tablero.classList.add('is-jugando');
+        mazo.forEach(function (c) { c.el.classList.add('is-up'); c.vista = true; });
+        var quedan = Math.ceil(previa);
+        $('previa-n').textContent = quedan; $('previa').classList.add('is-on');
+        var parar = S360.screens.every(1000, function () {
+          quedan--;
+          if (quedan > 0) { $('previa-n').textContent = quedan; S360.sfx.play('tick'); return; }
+          parar();
+          $('previa').classList.remove('is-on');
+          if (!P) return;
+          mazo.forEach(function (c) { c.el.classList.remove('is-up'); });
+          S360.sfx.play('whoosh');
+          S360.screens.after(480, activar);
+        });
+      });
+    });
+    S360.screens.every(100, tic);
+  }
+  function activar() { if (!P) return; tablero.classList.add('is-jugando'); P.activa = true; S360.idle.reset(); }
+
+  function transcurrido() {
+    if (!P || !P.inicio) return 0;
+    var fin = P.pausaDesde || performance.now();
+    return (fin - P.inicio - P.pausado) / 1000;
+  }
+  function tic() {
+    if (!P || P.terminada || !P.inicio) return;
+    var t = transcurrido(), L = P.N.tiempoLimite;
+    if (L) {
+      var resta = Math.max(0, L - t);
+      $('hud-tiempo').textContent = reloj(Math.ceil(resta));
+      $('barra').style.transform = 'scaleX(' + (resta / L) + ')';
+      $('barra-caja').classList.toggle('is-poco', resta <= 10);
+      if (resta <= 0 && !P.ficha) terminar(false);
+    } else $('hud-tiempo').textContent = reloj(t);
+  }
+
+  function bajar(par) {
+    par.forEach(function (c) { c.arriba = false; c.el.classList.remove('is-up', 'is-error'); });
+  }
+  function tocar(i) {
+    if (!P || !P.activa || P.terminada || P.ficha || performance.now() < (P.libreDesde || 0)) return;
+    var c = P.cartas[i];
+    if (c.arriba || c.hecha) return;
+    if (P.pendiente) { clearTimeout(P.relojError); bajar(P.pendiente); P.pendiente = null; }   // toque rápido: no hay que esperar
+    if (!P.inicio) P.inicio = performance.now();
+    c.arriba = true; c.el.classList.add('is-up');
+    S360.sfx.play('tap', { tono: 1.25 });
+    if (P.abierta < 0) { P.abierta = i; return; }
+
+    var a = P.cartas[P.abierta]; P.abierta = -1; P.mov++;
+    $('hud-mov').textContent = P.mov;
+    if (a.par === c.par) {
+      a.hecha = c.hecha = true; P.hechos++; P.racha++; P.rachaMax = Math.max(P.rachaMax, P.racha);
+      var gana = (PT.par || 100) + Math.min(PT.comboMax || 0, (PT.combo || 0) * (P.racha - 1));
+      P.puntos += gana;
+      a.el.classList.add('is-hecha'); c.el.classList.add('is-hecha');
+      $('hud-pares').textContent = P.hechos + '/' + P.N.pares;
+      $('hud-pts').textContent = miles(P.puntos);
+      S360.sfx.play('ok', { tono: 1 + Math.min(6, P.racha - 1) * 0.07, retraso: 0.2 });
+      if (P.racha >= 2) mostrarCombo(P.racha);
+      abrirFicha(c.p, gana);
+    } else {
+      var sabia = a.vista || c.vista;                      // solo cuenta como error si ya había visto alguna
+      if (sabia) { P.err++; P.puntos = Math.max(0, P.puntos - (PT.error || 0)); $('hud-pts').textContent = miles(P.puntos); }
+      P.racha = 0;
+      a.el.classList.add('is-error'); c.el.classList.add('is-error');
+      S360.sfx.play('bad', { tono: 1.5, retraso: 0.25 });
+      var par = [a, c]; P.pendiente = par;
+      P.relojError = setTimeout(function () { if (P && P.pendiente === par) { bajar(par); P.pendiente = null; } }, Math.max(300, (J.esperaError || 0.9) * 1000));
+    }
+    a.vista = c.vista = true;
+  }
+  function mostrarCombo(n) {
+    var el = $('combo');
+    el.textContent = 'Racha de ' + n + ' pares';
+    el.classList.remove('is-on'); void el.offsetWidth; el.classList.add('is-on');
+  }
+
+  /* Ficha con el beneficio clave (el tiempo se detiene mientras se lee) */
+  function abrirFicha(p, gana) {
+    var seg = Number(J.fichaBeneficio);
+    if (!(seg > 0)) { if (P.hechos >= P.N.pares) S360.screens.after(900, function () { terminar(true); }); return; }
+    var capa = $('ficha-capa');
+    P.pausaDesde = performance.now();
+    P.ficha = { abierta: performance.now() + 420, reloj: 0 };
+    $('ficha-img').innerHTML = imagen(p);
+    $('ficha-check').innerHTML = S360.icon('check');
+    $('ficha-nombre').textContent = p.nombre;
+    $('ficha-ben').textContent = p.beneficio || p.nombre;
+    $('ficha-dato').textContent = p.dato || ''; $('ficha-dato').hidden = !p.dato;
+    $('ficha-pts').textContent = '+' + gana + ' puntos';
+    capa.style.setProperty('--dur', seg + 's');
+    P.ficha.reloj = setTimeout(function () {
+      if (!P || !P.ficha) return;
+      capa.classList.add('is-on');
+      P.ficha.cierre = setTimeout(cerrarFicha, seg * 1000);
+    }, 420);                                               // deja ver el volteo antes de mostrar la ficha
+  }
+  function cerrarFicha() {
+    if (!P || !P.ficha) return;
+    clearTimeout(P.ficha.reloj); clearTimeout(P.ficha.cierre);
+    P.ficha = null; P.libreDesde = performance.now() + 260;      // el toque que cierra la ficha no voltea la carta de abajo
+    $('ficha-capa').classList.remove('is-on');
+    if (P.pausaDesde) { P.pausado += performance.now() - P.pausaDesde; P.pausaDesde = 0; }
+    if (P.hechos >= P.N.pares) terminar(true);
+  }
+  $('ficha-capa').addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    if (P && P.ficha && performance.now() > P.ficha.abierta + 350) cerrarFicha();
+  });
+
+  /* ================================================================
+     4. RESULTADO
+     ================================================================ */
+  function maximo(N) {
+    var s = 0;
+    for (var i = 1; i <= N.pares; i++) s += (PT.par || 100) + Math.min(PT.comboMax || 0, (PT.combo || 0) * (i - 1));
+    return s + (PT.bonoTiempo || 0);
+  }
+  function sortearPremio(estrellas) {
+    var tabla = C.premiosPorEstrellas || {};
+    for (var e = estrellas; e >= 1; e--) {
+      var ids = tabla[e] || [];
+      if (!ids.length) continue;
+      var p = S360.prizes.draw({ filtro: function (x) { return ids.indexOf(x.id) >= 0 && x.esPremio !== false; } });
+      if (p) return p;
+    }
+    return null;
+  }
+  var ESTRELLA = 'M12 2.300l2.950 6.100 6.700.900-4.900 4.700 1.200 6.700L12 17.500l-5.950 3.200 1.200-6.700-4.900-4.700 6.700-.900z';
+  function terminar(completo) {
+    if (!P || P.terminada) return;
+    P.terminada = true; P.activa = false;
+    clearTimeout(P.relojError);
+    var t = transcurrido(), N = P.N;
+    if (N.tiempoLimite) t = Math.min(t, N.tiempoLimite);
+    var bono = completo && PT.bonoTiempo ? Math.round(PT.bonoTiempo * Math.max(0, 1 - t / (N.tiempoMeta || N.tiempoLimite || 90))) : 0;
+    P.bono = bono; P.puntos = Math.max(0, Math.round(P.puntos + bono));
+    var pct = P.puntos / maximo(N) * 100, E = J.estrellas || {};
+    P.estrellas = !completo ? 0 : pct >= (E.tres || 60) ? 3 : pct >= (E.dos || 35) ? 2 : 1;
+    P.segundos = Math.round(t * 10) / 10; P.completo = completo;
+    P.premio = sortearPremio(P.estrellas);
+
+    S360.data.savePlay({
+      nivel: N.nombre, pares: P.hechos + ' de ' + N.pares, completado: completo, puntos: P.puntos, estrellas: P.estrellas,
+      segundos: P.segundos, intentos: P.mov, errores: P.err, mejorRacha: P.rachaMax, premio: P.premio ? P.premio.nombre : ''
+    });
+
+    $('res-et').textContent = (completo ? (T.resultadoCompleto || 'Reto completado') : (T.resultadoTiempo || 'Se acabó el tiempo')) + ' · ' + N.nombre;
+    var caja = $('estrellas'); caja.innerHTML = '';
+    for (var i = 0; i < 3; i++) {
+      var d = document.createElement('div'); d.className = 'estrella';
+      d.innerHTML = '<svg viewBox="0 0 24 24"><defs><linearGradient id="oro' + i + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset=".45" stop-color="var(--g)"/><stop offset="1" stop-color="color-mix(in srgb, var(--g) 62%, #4a3206)"/></linearGradient></defs>' +
+        '<path class="base" d="' + ESTRELLA + '"/><path class="oro" fill="url(#oro' + i + ')" d="' + ESTRELLA + '"/></svg>';
+      caja.appendChild(d);
+    }
+    caja.setAttribute('aria-label', P.estrellas + ' de 3 estrellas');
+    $('res-pts').textContent = '0';
+    $('res-bono').textContent = bono > 0 ? 'Incluye +' + miles(bono) + ' por rapidez' : '';
+    $('d-tiempo').textContent = reloj(t); $('d-mov').textContent = P.mov; $('d-err').textContent = P.err; $('d-combo').textContent = P.rachaMax;
+    var pr = $('res-premio');
+    pr.classList.toggle('is-sin', !P.premio);
+    $('res-premio-ic').innerHTML = S360.icon(P.premio ? 'regalo' : 'estrella');
+    $('res-premio-et').textContent = P.premio ? (T.ganaste || 'Ganaste') : (completo ? 'Resultado' : 'Pares encontrados: ' + P.hechos + ' de ' + N.pares);
+    $('res-premio-nombre').textContent = P.premio ? P.premio.nombre : (T.sinPremio || 'Gracias por participar');
+    $('res-premio-det').textContent = P.premio ? (T.comoRecoger || '') : (T.sinPremioDetalle || '');
+
+    S360.screens.show('resultado');
+    var orden = [0, 2, 1];                                  // la estrella central entra al final
+    for (var k = 0; k < P.estrellas; k++) (function (k) {
+      S360.screens.after(700 + k * 330, function () {
+        caja.children[P.estrellas === 1 ? 1 : P.estrellas === 2 ? [0, 1][k] : orden[k]].classList.add('is-on');
+        S360.sfx.play('coin', { tono: 1 + k * 0.16 });
+      });
+    })(k);
+    S360.screens.after(600, function () {
+      S360.fx.countUp($('res-pts'), P.puntos, { duracion: 1500 }).then(function () {
+        if (S360.screens.current() !== 'resultado' || !P) return;
+        if (P.estrellas >= 2 || P.premio) { S360.sfx.play('win'); S360.fx.confetti(); }
+      });
+    });
+  }
+
+  $('btn-continuar').addEventListener('click', function () {
+    if (!P) return S360.screens.goHome();
+    if (S360.lead.when() === 'despues' && !P.registro) {
+      S360.lead.open({ extra: { puntos: P.puntos, nivel: P.N.nombre, estrellas: P.estrellas, premio: P.premio ? P.premio.nombre : '' } })
+        .then(function (reg) {
+          if (!P || S360.screens.current() !== 'resultado') return;
+          P.registro = reg; mostrarMejores();
+        });
+    } else mostrarMejores();
+  });
+
+  /* ================================================================
+     5. MEJORES DEL DÍA
+     ================================================================ */
+  function mostrarMejores() {
+    var nombre = P.registro ? P.registro.nombre : 'Visitante';
+    var mio = S360.leaderboard.add(nombre, P.puntos);
+    S360.leaderboard.render($('tabla'), { n: Math.min(innerWidth, innerHeight) < 600 || innerHeight < 800 ? 5 : 6, resaltar: mio.id });
+    if (C.url) {
+      $('qr').innerHTML = '';
+      try { $('qr').appendChild(S360.qr(C.url, Math.round(Math.max(96, Math.min(220, Math.min(innerWidth, innerHeight) * 0.2))))); $('qr-caja').hidden = false; }
+      catch (e) { $('qr-caja').hidden = true; }
+    }
+    P = null; registroPrevio = null;
+    S360.screens.show('mejores');
+    S360.screens.after(Math.max(8, Number(C.regresoAutomatico) || 25) * 1000, S360.screens.goHome);
+  }
+  $('btn-terminar').addEventListener('click', S360.screens.goHome);
+  $('btn-otra').addEventListener('click', function () { if (S360.screens.current() === 'mejores') { registroPrevio = null; elegir(); } });
+
+  /* Limpieza al salir del juego y por inactividad */
+  S360.screens.onHide('juego', function () {
+    if (P) { clearTimeout(P.relojError); if (P.ficha) { clearTimeout(P.ficha.reloj); clearTimeout(P.ficha.cierre); P.ficha = null; } }
+    $('ficha-capa').classList.remove('is-on');
+  });
+  S360.idle.onTimeout(function () { P = null; registroPrevio = null; tablero.innerHTML = ''; });
+})();
+</script>
+</body>
+</html>
