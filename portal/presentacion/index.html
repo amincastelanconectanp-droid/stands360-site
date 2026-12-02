@@ -65,7 +65,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,
   function chips(){var a=[["Expo",P.expo],["Recinto",P.recinto],["Stand",P.m2?P.m2+" m²":""],["Montaje",P.montaje_texto],["Evento",P.evento_texto]].filter(function(x){return x[1]});return a.map(function(x){return '<span class="chip">'+x[0]+' <b>'+esc(x[1])+'</b></span>'}).join("")}
   function slideItem(x){
     var url=U[x.storage_path],img=url&&(x.mime||"").indexOf("image/")===0,dis=x.tipo==="diseno_rapido",apr=dis||x.tipo==="presentacion"||x.tipo==="plano",ok=!!x.aprobado_cliente;
-    var media=img?'<a href="'+esc(url)+'" target="_blank" rel="noopener" title="Abrir en tamaño completo"><img src="'+esc(url)+'" alt="'+esc(x.titulo)+'"></a>':url?'<div class="ph"><a class="btn ghost" href="'+esc(url)+'" target="_blank" rel="noopener">Abrir archivo</a></div>':'<div class="ph">Imagen en preparación</div>';
+    var vid=url&&(x.mime||"").indexOf("video/")===0,web=url&&(x.mime||"")==="text/html";var media=vid?'<video src="'+esc(url)+'" controls playsinline preload="metadata" style="width:100%;border-radius:14px;background:#000"></video>':web?'<div class="ph"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">Abrir</a></div>':img?'<a href="'+esc(url)+'" target="_blank" rel="noopener" title="Abrir en tamaño completo"><img src="'+esc(url)+'" alt="'+esc(x.titulo)+'"></a>':url?'<div class="ph"><a class="btn ghost" href="'+esc(url)+'" target="_blank" rel="noopener">Abrir archivo</a></div>':'<div class="ph">Imagen en preparación</div>';
     var lab=dis?(ok?"✓ Diseño elegido":"Elegir este diseño"):(ok?"✓ Aprobado":"Aprobar");
     var acts=can&&apr?'<div class="xa"><button class="btn" data-xa="aprobar" data-id="'+esc(x.id)+'"'+(ok?" disabled":"")+'>'+lab+'</button><button class="btn ghost" data-xa="cambios" data-id="'+esc(x.id)+'">Pedir cambios</button></div><div class="xc" id="xc-'+esc(x.id)+'" hidden><textarea rows="3" maxlength="800" placeholder="Cuéntanos qué te gustaría cambiar…"></textarea><button class="btn sm" data-xs="'+esc(x.id)+'">Enviar comentarios</button></div><p class="xmsg" id="xm-'+esc(x.id)+'"></p>':"";
     return '<section class="slide item'+(ok?" is-ok":"")+'"><figure class="media">'+media+'</figure><div class="info"><span class="tag">'+esc(TIPO[x.tipo]||"Documento")+'</span><h2>'+esc(x.titulo)+'</h2>'+(x.descripcion?'<div class="desc">'+esc(x.descripcion).replace(/\n/g,"<br>")+'</div>':"")+(ok?'<span class="ok">'+(dis?"Tu elección":"Aprobado por ti")+'</span>':"")+acts+'</div></section>'
@@ -126,7 +126,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,
   async function load(){
     var en=await sb.from("entregables").select("id,tipo,titulo,descripcion,storage_path,mime,aprobado_cliente,created_at").eq("proyecto_id",P.id).eq("estado","aprobado").eq("visible_cliente",true).order("created_at",{ascending:true});
     E=(en.data||[]).slice().sort(function(a,b){return (RANK[a.tipo]||9)-(RANK[b.tipo]||9)||String(a.created_at).localeCompare(String(b.created_at))});
-    U={};var paths=E.map(function(x){return x.storage_path}).filter(Boolean);
+    U={};var paths=E.map(function(x){return x.storage_path}).filter(Boolean).filter(function(p){if(/^(https?:\/\/|\/)/.test(p)){U[p]=p;return false}return true});
     if(paths.length){try{var sg=await sb.storage.from("archivos").createSignedUrls(paths,3600);(sg.data||[]).forEach(function(x){if(x.signedUrl)U[x.path]=x.signedUrl})}catch(e){}}
   }
   (async function(){
