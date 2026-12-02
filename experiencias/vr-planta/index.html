@@ -53,8 +53,10 @@ html,body{margin:0;height:100%;background:#060b18}
   .vp-btn{min-height:64px;font-size:clamp(16px,3.9vw,22px)} .vp-btn--sec{min-width:96px}
   .vp-guia{font-size:15px;padding:0 16px 0 18px}
 }
-@media (max-width:430px){ .s360vr-salir span{display:none} }
+@media (max-width:430px){ .s360vr-salir span{display:none} .vp-tarjeta--final .vp-btns{flex-direction:column} .vp-tarjeta--final .vp-btn{flex:0 0 auto;min-height:60px;width:100%} }
 @media (max-height:520px){ .vp-tarjeta{max-height:calc(100% - 90px);padding:16px 20px} .vp-sub{min-height:0} }
+/* Kiosco vertical 1080×1920: el botón de guía crece igual que el marcador y «Terminar» del kit */
+@media (orientation:portrait) and (min-width:900px) and (min-height:1400px){ .vp-guia{zoom:1.5} }
 html.s360vr-en-vr .vp-tarjeta,html.s360vr-en-vr .vp-guia{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.vp-tarjeta{transition-duration:.01s}}
 </style>

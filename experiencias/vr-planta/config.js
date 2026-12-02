@@ -34,7 +34,7 @@ window.S360_CONFIG = {
     etiqueta: 'Recorrido virtual',
     titulo: 'Conoce nuestra planta sin salir del stand',
     subtitulo: 'Recorre seis áreas de producción, de la materia prima al embarque, y descubre cómo fabricamos cada equipo.',
-    entrarVR: 'Entrar a realidad virtual',
+    entrarVR: 'Entrar con lentes',
     verPantalla: 'Ver en esta pantalla',
     comenzar: 'Toca para comenzar el recorrido',
     /* Los tres pasos de la pantalla de entrada. icono: 'area', 'control' o 'lentes' */
@@ -168,6 +168,7 @@ window.S360_CONFIG = {
   /* ======================= 6. REGISTRO DE VISITANTES ======================= */
   registro: {
     momento: 'antes',            // 'antes' de entrar, 'despues' de terminar o 'nunca'
+    teclado: 'auto',             // Teclado en pantalla para kioscos sin teclado físico: 'auto' (solo pantallas táctiles grandes), true o false
     titulo: 'Regístrate para comenzar',
     subtitulo: 'Tus datos nos ayudan a darte seguimiento después del evento.',
     boton: 'Continuar',
