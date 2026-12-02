@@ -146,6 +146,7 @@ window.S360_CONFIG = {
      El nombre que escriba el jugador es el que aparece en la tabla de mejores. */
   registro: {
     momento: 'antes',              // 'antes' de jugar o 'nunca'
+    teclado: 'auto',             // Teclado en pantalla para kioscos sin teclado físico: 'auto' (solo pantallas táctiles grandes), true o false
     titulo: 'Regístrate para jugar',
     subtitulo: 'Tu nombre aparecerá en la tabla de mejores del día.',
     boton: 'Continuar',

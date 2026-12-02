@@ -38,7 +38,7 @@ const ICO = {
 const URLP = new URLSearchParams(location.search), CFG0 = window.S360_CONFIG || {};
 if (URLP.get('calidad') === 'baja') { CFG0.pantalla = { ...(CFG0.pantalla || {}), pixelRatioMax: 0.6 }; CFG0.render = { ...(CFG0.render || {}), sombras: false }; }
 if (URLP.get('nivel') && CFG0.juego && CFG0.juego.niveles && CFG0.juego.niveles[URLP.get('nivel')]) { CFG0.juego.nivel = URLP.get('nivel'); CFG0.juego.elegirNivel = false; }
-if (Number(URLP.get('tiempo')) > 0 && CFG0.juego && CFG0.juego.niveles) Object.values(CFG0.juego.niveles).forEach((n) => { n.tiempo = Math.round(Number(URLP.get('tiempo'))); });
+if (Number(URLP.get('tiempo')) > 0 && CFG0.juego && CFG0.juego.niveles) Object.values(CFG0.juego.niveles).forEach((n) => { n.tiempoBase = n.tiempo; n.tiempo = Math.min(900, Math.round(Number(URLP.get('tiempo')))); });   // el bono por segundos sobrantes se sigue calculando con el tiempo del config (no se inflan puntajes)
 const app = createVRApp({ config: CFG0 });
 const cfg = app.config, T = cfg.textos, J = Object.assign({ nivel: 'normal', elegirNivel: true, penalizacion: 5, puntosPorPieza: 100, puntosPorSegundo: 10, puntosPorError: 50, iman: 0.24, tutorial: 15, segundosFicha: 2, segundosFinal: 25, niveles: {} }, cfg.juego || {});
 const NIVELES = Object.keys(J.niveles).length ? J.niveles : { normal: { nombre: 'Normal', descripcion: '', tiempo: 120, piezas: 'todas', silueta: true, resaltar: false, multiplicador: 1 } };
@@ -487,7 +487,7 @@ function empezar() {
   avanzar(); ui.progreso();
 }
 function puntaje(motivo) {
-  const mult = Number(E.nivel.multiplicador) || 1, sobra = motivo === 'completado' ? Math.max(0, E.nivel.tiempo - E.tFin) : 0;
+  const mult = Number(E.nivel.multiplicador) || 1, sobra = motivo === 'completado' ? Math.max(0, Math.min(E.nivel.tiempo, E.nivel.tiempoBase || E.nivel.tiempo) - E.tFin) : 0;
   return Math.max(0, Math.round((E.colocadas * J.puntosPorPieza + sobra * J.puntosPorSegundo) * mult - E.errores * J.puntosPorError));
 }
 function terminar(motivo) {
@@ -502,12 +502,13 @@ function terminar(motivo) {
   if (reg) { datos.nombre = reg.nombre || ''; datos.registro = reg.id; }
   app.datos.savePlay(datos);
   if (silencioso) { if (app.enVR) app.salirVR(); irLobby(); return; }
-  const lugar = app.datos.leaderboard.add(reg && reg.nombre ? reg.nombre : 'Visitante', puntos, { tiempoTxt: motivo === 'completado' ? fmtT(E.tFin) : `${E.colocadas}/${E.total} piezas`, tiempo: datos.tiempo, errores: E.errores, nivel: E.nivelId });
-  ui.tabla(); taller.pantalla.set({ yo: lugar.id, sub: motivo === 'completado' ? `${fmtNum(puntos)} pts` : 'Tiempo agotado', pie: `Lugar ${lugar.posicion} de hoy` });
+  // una partida sin puntos no entra a la tabla de mejores
+  const lugar = puntos <= 0 ? { id: null, posicion: 0 } : app.datos.leaderboard.add(reg && reg.nombre ? reg.nombre : 'Visitante', puntos, { tiempoTxt: motivo === 'completado' ? fmtT(E.tFin) : `${E.colocadas}/${E.total} piezas`, tiempo: datos.tiempo, errores: E.errores, nivel: E.nivelId });
+  ui.tabla(); taller.pantalla.set({ yo: lugar.id, sub: motivo === 'completado' ? `${fmtNum(puntos)} pts` : 'Tiempo agotado', pie: lugar.posicion ? `Lugar ${lugar.posicion} de hoy` : 'Inténtalo otra vez' });
   const res = { motivo, puntos, lugar, tiempo: E.tFin, errores: E.errores, colocadas: E.colocadas, total: E.total, nivel: E.nivel, nombre: reg && reg.nombre };
   if (motivo === 'completado') {
     luzSoporte(VERDE, 'verde'); E.giroMeta = 26; app.audio.play('exito'); sonidoMotor(4.4); lanzarConfeti(); app.haptic('ambas', 1, 300); vibrar([60, 40, 60, 40, 140]);
-    if (app.enVR) { app.hud.set({ texto: '¡Motor armado!', tiempo: null }); panelVR = app.ui.panel({ etiqueta: `Lugar ${lugar.posicion} de hoy`, titulo: `¡Motor armado en ${fmtT(E.tFin)}!`, texto: `${fmtNum(puntos)} puntos. Quítate los lentes para ver la tabla de mejores.`, ancho: 1.1, posicion: [0, 1.66, -0.62] }); }
+    if (app.enVR) { app.hud.set({ texto: '¡Motor armado!', tiempo: null }); panelVR = app.ui.panel({ etiqueta: lugar.posicion ? `Lugar ${lugar.posicion} de hoy` : '', titulo: `¡Motor armado en ${fmtT(E.tFin)}!`, texto: `${fmtNum(puntos)} puntos. Quítate los lentes para ver la tabla de mejores.`, ancho: 1.1, posicion: [0, 1.66, -0.62] }); }
     luego(app.enVR ? 6 : 4.2, () => pantallaFinal(res));
   } else {
     luzSoporte(ROJO, 'rojo'); app.audio.play('fin'); app.haptic('ambas', 0.8, 250); vibrar(200);
@@ -530,7 +531,7 @@ async function pantallaFinal(res) {
         h('h1', { class: 're-h1', text: titulo }),
         h('p', { class: 're-p', text: ok ? ((cfg.producto && cfg.producto.remate) || '') : `Colocaste ${res.colocadas} de ${res.total} piezas. ¡Inténtalo otra vez!` }),
         h('div', {}, [h('div', { class: 're-sub', text: 'Tu puntaje' }), h('div', { class: 're-puntos', 'data-puntos': res.puntos, html: `${esc(fmtNum(res.puntos))}<small>${esc(cfg.mejores.sufijo || 'pts')}</small>` })]),
-        h('div', { class: 're-lugar', 'data-lugar': res.lugar.posicion, html: ICO.copa + `<span>Lugar ${res.lugar.posicion} de hoy</span>` }),
+        res.lugar.posicion ? h('div', { class: 're-lugar', 'data-lugar': res.lugar.posicion, html: ICO.copa + `<span>Lugar ${res.lugar.posicion} de hoy</span>` }) : null,
         h('div', { class: 're-stats' }, [[ok ? 'Tiempo' : 'Piezas', ok ? fmtT(res.tiempo) : `${res.colocadas}/${res.total}`], ['Errores', String(res.errores)], ['Bono nivel', `×${res.nivel.multiplicador || 1}`]].map(([a, b]) => h('div', { class: 're-stat' }, [h('span', { text: a }), h('b', { text: b })]))),
       ]),
       h('div', { class: 're-col' }, [
@@ -615,6 +616,8 @@ window.RETO = {
   puntoMesa: (x, z) => { const s = aPantalla(new V3(x, MESA_Y + ALTURA_AGARRE, z)); return { x: Math.round(s.x), y: Math.round(s.y) }; },
   acortarTiempo: (seg) => { E.penal = Math.max(E.penal, E.nivel.tiempo - (performance.now() - E.t0) / 1000 - seg); },
   stats: () => app.stats(),
+  /** Posición en el mundo de una pieza y de su lugar en el soporte (pruebas con lentes). */
+  mundo: (id) => { const p = PZ.find((x) => x.id === id) || actual(); if (!p) return null; const w = p.obj.getWorldPosition(new V3()); return { id: p.id, estado: p.estado, pos: w.toArray(), lugar: [p.aW.x, p.aW.y, p.aW.z] }; },
   mapa: (x, y, alto) => { const v = puntoPlano(x, y, alto, new V3()); return v && [v.x, v.y, v.z]; }, arrastre: () => arrastre && { meta: arrastre.meta.toArray(), off: arrastre.off.toArray(), y: arrastre.y, px: puntero.x, py: puntero.y, pos: arrastre.p.obj.position.toArray() },
   /** Solo para capturas de control de calidad: salta directo al juego. */
   saltar: (nivel = J.nivel) => { cerrarLobby(); limpiar(); E.demo = false; E.modo = 'pantalla'; E.visitante = null; ui.atraccion(false); fijarNivel(nivel); E.fase = 'cuenta'; ui.hud(true); ui.preparar(); empezar(); },

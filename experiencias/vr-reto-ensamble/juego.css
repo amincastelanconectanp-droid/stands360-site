@@ -51,7 +51,7 @@
 /* ---------- Etiqueta del cursor y botón de salir ---------- */
 .re-tip{position:absolute;left:0;top:0;padding:8px 14px;border-radius:12px;background:color-mix(in srgb,var(--vr-f) 92%,transparent);border:1px solid color-mix(in srgb,var(--vr-p) 45%,transparent);font-weight:700;font-size:15px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;will-change:transform}
 .re-tip.is-on{opacity:1}
-.re-salir{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));min-height:48px;padding:0 18px;border-radius:14px;border:1px solid color-mix(in srgb,var(--vr-p) 30%,transparent);background:color-mix(in srgb,var(--vr-f) 74%,transparent);color:var(--vr-mut,#a3afcf);font-weight:600;font-size:15px;line-height:1;font-family:inherit;display:none;align-items:center;gap:8px;cursor:pointer;pointer-events:auto;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.re-salir{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));min-height:60px;padding:0 18px;border-radius:14px;border:1px solid color-mix(in srgb,var(--vr-p) 30%,transparent);background:color-mix(in srgb,var(--vr-f) 74%,transparent);color:var(--vr-mut,#a3afcf);font-weight:600;font-size:15px;line-height:1;font-family:inherit;display:none;align-items:center;gap:8px;cursor:pointer;pointer-events:auto;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .re-salir.is-on{display:inline-flex}
 .re-salir:focus-visible{outline:3px solid var(--vr-p2,#8fb0ff);outline-offset:3px}
 .re-salir svg{width:18px;height:18px}
@@ -160,9 +160,9 @@
   .re-hud__izq{display:none}
   .re-cont{display:none}
   .re-hud__der .re-chip{min-height:40px;padding:6px 14px}
-  .re-sig{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 150px);min-height:48px}
+  .re-sig{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 172px);min-height:48px}
   .re-salir span{display:none}
-  .re-salir{width:48px;padding:0;justify-content:center}
+  .re-salir{width:60px;padding:0;justify-content:center}
   .re-hud__der{justify-self:center;flex-direction:row;align-items:center;gap:14px;padding-right:0;order:2}
   .re-reloj{order:1}
   .re-niveles,.re-tut{grid-template-columns:1fr}
@@ -202,4 +202,18 @@ html.s360vr-en-vr .re,html.s360vr-en-vr .re-ov{visibility:hidden}
   .re-final .re-h1{font-size:26px}
   .re-final .re-puntos{font-size:56px}
   .re-final{gap:12px}.re-col{gap:10px}
+}
+
+/* ---------- Kiosco vertical 1080×1920: la interfaz crece igual que la entrada del kit ---------- */
+@media (orientation:portrait) and (min-width:900px) and (min-height:1400px){
+  .re-card,.re-hud,.re-salir,.re-sig,.re-ficha,.re-atr,.re-pie{zoom:1.5}
+  .re-salir span{display:inline}
+  .re-salir{width:auto;padding:0 18px}
+  .re-sig{display:block;width:max-content;max-width:calc(100% - 260px);white-space:normal;line-height:1.25;text-align:center;border-radius:20px;padding:10px 20px;min-height:0}
+  .re-sig *{display:inline;white-space:normal}
+}
+/* Celular: el aviso «Siguiente: …» usa el espacio a la derecha del botón de salir y puede ocupar dos líneas (no se corta el nombre de la pieza) */
+@media (max-width:520px){
+  .re-sig{display:block;left:calc(50% + 37px);width:max-content;max-width:calc(100% - 96px);white-space:normal;line-height:1.25;font-size:14px;padding:9px 16px;text-align:center;border-radius:20px;min-height:0}
+  .re-sig *{display:inline;white-space:normal}
 }

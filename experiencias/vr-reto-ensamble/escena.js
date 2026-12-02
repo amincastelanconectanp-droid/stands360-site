@@ -238,12 +238,31 @@ export function crearTaller(cfg) {
   taller.add(malla(fr, new THREE.MeshStandardMaterial({ color: '#e0a80c', roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), { sombra: false, nombre: 'franjaSeguridad' }));
 
   // muros
-  const cvM = lienzo(256, 256, (c, w, h) => { c.fillStyle = '#c4c9d0'; c.fillRect(0, 0, w, h); const r = azar(3); for (let i = 0; i < 3000; i++) { const v = r() < 0.5 ? 255 : 60; c.fillStyle = `rgba(${v},${v},${v},${0.015 + r() * 0.03})`; c.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 3); } });
+  // muro de block pintado: hiladas a junta alternada, tono ligeramente distinto por pieza y desgaste fino
+  const cvM = lienzo(512, 512, (c, w, h) => {
+    c.fillStyle = '#c4c9d0'; c.fillRect(0, 0, w, h); const r = azar(3), COLS = 4, FILAS = 6, bw = w / COLS, bh = h / FILAS;
+    for (let f = 0; f < FILAS; f++) for (let k = -1; k < COLS; k++) { const x = k * bw + (f % 2 ? bw / 2 : 0), y = f * bh, v = Math.round((r() - 0.5) * 14); c.fillStyle = v > 0 ? `rgba(255,255,255,${v / 160})` : `rgba(20,26,38,${-v / 130})`; c.fillRect(x + 1, y + 1, bw - 2, bh - 2); }
+    for (let i = 0; i < 9000; i++) { const v = r() < 0.5 ? 255 : 50; c.fillStyle = `rgba(${v},${v},${v},${0.012 + r() * 0.03})`; c.fillRect(r() * w, r() * h, 1 + r() * 2.5, 1 + r() * 2.5); }
+    for (let f = 0; f < FILAS; f++) { const y = f * bh; c.fillStyle = 'rgba(52,58,70,0.42)'; c.fillRect(0, y, w, 2); c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(0, y + 2, w, 1); for (let k = 0; k <= COLS; k++) { const x = k * bw + (f % 2 ? bw / 2 : 0); c.fillStyle = 'rgba(52,58,70,0.38)'; c.fillRect(x % w, y, 2, bh); c.fillStyle = 'rgba(255,255,255,0.16)'; c.fillRect((x + 2) % w, y + 2, 1, bh - 2); } }
+  });
   const mMuro = new THREE.MeshStandardMaterial({ map: textura(cvM, { rep: [5, 2] }), color: '#b9c0ca', roughness: 0.92 }), mZoc = new THREE.MeshStandardMaterial({ color: '#2a3140', roughness: 0.8 });
   const muros = [], zoc = [], hz = 1.05;
   [[0, MURO_Z, 0, AN], [-AN / 2, zc, PI / 2, LA], [AN / 2, zc, -PI / 2, LA], [0, MURO_Z + LA, PI, AN]].forEach(([x, z, ry, w]) => { muros.push(g(new THREE.PlaneGeometry(w, AL - hz), { r: [0, ry, 0], p: [x, hz + (AL - hz) / 2, z] })); zoc.push(g(new THREE.PlaneGeometry(w, hz), { r: [0, ry, 0], p: [x, hz / 2, z] })); });
   taller.add(malla(muros, mMuro, { sombra: false, nombre: 'muros' }), malla(zoc, mZoc, { sombra: false, nombre: 'zoclo' }));
   taller.add(malla([caja(AN, 0.05, 0.02, 0, { p: [0, hz, MURO_Z + 0.01] })], new THREE.MeshStandardMaterial({ color: cfg.marca.colores.primario, roughness: 0.5 }), { sombra: false, nombre: 'cenefa' }));
+  // luz y sombra pintadas sobre el muro del fondo: penumbra bajo el techo y en las esquinas, y el baño de cada luminaria
+  const cvL = lienzo(1024, 256, (c, w, h) => {
+    c.clearRect(0, 0, w, h); let gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(8,12,22,0.50)'); gr.addColorStop(0.30, 'rgba(8,12,22,0.12)'); gr.addColorStop(0.72, 'rgba(8,12,22,0.02)'); gr.addColorStop(1, 'rgba(8,12,22,0.26)'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    [0, w].forEach((x) => { gr = c.createLinearGradient(x, 0, x ? w * 0.84 : w * 0.16, 0); gr.addColorStop(0, 'rgba(8,12,22,0.40)'); gr.addColorStop(1, 'rgba(8,12,22,0)'); c.fillStyle = gr; c.fillRect(x ? w * 0.84 : 0, 0, w * 0.16, h); });
+    [-2.2, 0, 2.2].forEach((x) => { const cx = (x / AN + 0.5) * w; c.save(); c.translate(cx, -h * 0.08); c.scale(1, 1.9); gr = c.createRadialGradient(0, 0, 4, 0, 0, w * 0.105); gr.addColorStop(0, 'rgba(255,246,228,0.34)'); gr.addColorStop(0.55, 'rgba(255,246,228,0.12)'); gr.addColorStop(1, 'rgba(255,246,228,0)'); c.fillStyle = gr; c.beginPath(); c.arc(0, 0, w * 0.105, 0, 7); c.fill(); c.restore(); });
+  });
+  const luzMuro = new THREE.Mesh(new THREE.PlaneGeometry(AN, AL - hz), new THREE.MeshBasicMaterial({ map: textura(cvL), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); luzMuro.position.set(0, hz + (AL - hz) / 2, MURO_Z + 0.004); luzMuro.name = 'luzMuro'; luzMuro.raycast = () => {}; taller.add(luzMuro);
+  // instalación eléctrica a la vista: tubería galvanizada con abrazaderas, bajada a la pantalla y registros
+  { const tb = [], yT = AL - 0.42, zT = MURO_Z + 0.03;
+    tb.push(g(new THREE.CylinderGeometry(0.014, 0.014, AN - 0.3, 10), { r: [0, 0, PI / 2], p: [0, yT, zT] }));
+    for (let x = -AN / 2 + 0.5; x < AN / 2; x += 0.95) tb.push(caja(0.03, 0.05, 0.012, 0, { p: [x, yT, zT - 0.012] }));
+    [[0.62, 2.16], [-1.52, 2.34], [3.1, 1.55]].forEach(([x, yb]) => { tb.push(g(new THREE.CylinderGeometry(0.012, 0.012, yT - yb, 10), { p: [x, (yT + yb) / 2, zT] }), caja(0.1, 0.1, 0.05, 0.006, { p: [x, yT, zT] }), caja(0.085, 0.12, 0.045, 0.006, { p: [x, yb - 0.05, zT] })); });
+    taller.add(malla(tb, M.mat.galvanizado(), { sombra: false, nombre: 'tuberia' })); }
   // techo y luminarias
   const techo = new THREE.Mesh(new THREE.PlaneGeometry(AN, LA).rotateX(PI / 2), new THREE.MeshStandardMaterial({ color: '#3a3f48', roughness: 0.9 })); techo.position.set(0, AL, zc); techo.name = 'techo'; taller.add(techo);
   const lum = []; [-2.2, 0, 2.2].forEach((x) => [0.3, 2.8].forEach((z) => lum.push(g(new THREE.PlaneGeometry(1.2, 0.22), { r: [PI / 2, 0, 0], p: [x, AL - 0.03, z] }))));
