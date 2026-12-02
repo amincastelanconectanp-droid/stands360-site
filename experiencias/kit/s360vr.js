@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 export { THREE };
 
 /* ------------------------------------------------------------------ */
@@ -292,6 +292,8 @@ export function createVRApp({ container = document.body, config = {} } = {}) {
     /** Objetos que tapan el puntero (muros, máquinas): no se puede seleccionar ni teletransportar a través de ellos. */
     bloquear(obj) { bloqueos.push(obj); return obj; },
     /** ¿Se puede estar en (x, z)? Devuelve la altura del piso o null. */
+    /** Apaga o vuelve a encender un obstáculo creado con nav.obstaculo() (se le pasa lo que esa función devolvió). */
+    activarObstaculo(r, on = true) { const i = obstaculos.indexOf(r); if (on && i < 0 && r) obstaculos.push(r); if (!on && i >= 0) obstaculos.splice(i, 1); return r; },
     permitido(x, z) { for (const o of obstaculos) if (x > o.x1 && x < o.x2 && z > o.z1 && z < o.z2) return null; for (const r of zonas) if (x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) return r.y; return zonas.length ? null : 0; },
     /** Mueve al usuario a (x, z). opciones: { giro (rad, hacia dónde mira), fundido, sonido, forzar } */
     ir(x, z, { giro = null, fundido = cfg.vr.fundido, sonido = true, forzar = false } = {}) {
@@ -513,7 +515,7 @@ export function createVRApp({ container = document.body, config = {} } = {}) {
       const poco = st.tiempo != null && st.tiempo <= cfg.sesion.aviso;
       if (st.tiempo != null) { c.fillStyle = poco ? '#ffb020' : '#eef2fc'; c.font = `700 92px ${FUENTE}`; c.textAlign = 'left'; c.fillText(fmtTiempo(st.tiempo), 52, H / 2 + 4); }
       if (st.puntos != null) { c.fillStyle = '#eef2fc'; c.font = `800 92px ${FUENTE}`; c.textAlign = 'right'; const suf = cfg.mejores.sufijo || ''; c.font = `600 44px ${FUENTE}`; const ws = suf ? c.measureText(suf).width + 14 : 0; c.fillStyle = '#a3afcf'; c.fillText(suf, W - 52, H / 2 + 22); c.fillStyle = '#eef2fc'; c.font = `800 92px ${FUENTE}`; c.fillText(fmtNum(st.puntos), W - 52 - ws, H / 2 + 4); }
-      if (st.texto) { c.fillStyle = '#c3cce6'; c.font = `600 46px ${FUENTE}`; c.textAlign = 'center'; c.fillText(st.texto, W / 2, H / 2 + 4, W - (st.tiempo != null ? 300 : 60) - (st.puntos != null ? 330 : 60)); }
+      if (st.texto) { c.fillStyle = '#c3cce6'; c.font = `600 46px ${FUENTE}`; c.textAlign = 'center'; const izq = st.tiempo != null ? 300 : 60, der = st.puntos != null ? 330 : 60; c.fillText(st.texto, izq + (W - izq - der) / 2, H / 2 + 4, W - izq - der); }   // centrado en el hueco libre: no se encima con el tiempo ni con los puntos
       if (st.progreso != null) { c.fillStyle = 'rgba(143,176,255,0.25)'; c.beginPath(); c.roundRect(52, H - 30, W - 104, 10, 5); c.fill(); c.fillStyle = P_HEX; c.beginPath(); c.roundRect(52, H - 30, (W - 104) * clamp(st.progreso, 0, 1), 10, 5); c.fill(); }
       tex.needsUpdate = true;
     }
@@ -826,6 +828,7 @@ html.s360vr-raiz,html.s360vr-raiz body{margin:0;height:100%;overflow:hidden;back
 .s360vr-lienzo{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none}
 .s360vr-capa{position:absolute;inset:0;pointer-events:none;font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--vr-fg);overflow:hidden;z-index:5}
 .s360vr-capa *{box-sizing:border-box}
+.s360vr-capa::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(125% 95% at 50% 46%,transparent 56%,rgba(4,8,18,.30) 100%)}
 .s360vr-esquina{position:absolute;left:0;top:0;width:72px;height:72px;z-index:40;touch-action:none}
 .s360vr-esquina--der{left:auto;right:0}
 .s360vr-hud{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translate(-50%,-140%);display:flex;align-items:center;gap:clamp(12px,2.4vw,28px);padding:10px clamp(16px,2.4vw,26px);min-height:60px;max-width:calc(100% - 24px);background:color-mix(in srgb,var(--vr-card) 88%,transparent);border:1px solid var(--vr-line);border-radius:999px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s;opacity:0;white-space:nowrap}
@@ -877,6 +880,7 @@ html.s360vr-raiz,html.s360vr-raiz body{margin:0;height:100%;overflow:hidden;back
 .s360vr-btn--peligro{background:#b3261e;box-shadow:none}
 .s360vr-btn[disabled]{opacity:.45;cursor:not-allowed;filter:none;box-shadow:none}
 .s360vr-link{appearance:none;background:none;border:0;color:var(--vr-p2);font-weight:600;font-size:inherit;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
+.s360vr-check .s360vr-link{padding:14px 0;margin:-14px 0}
 .s360vr-link--centro{min-height:48px;align-self:center;font-size:clamp(15px,1.9vh,17px)}
 .s360vr-form{display:grid;gap:clamp(8px,1.2vh,14px)}
 .s360vr-campo{display:grid;gap:5px}
@@ -928,9 +932,24 @@ html.s360vr-raiz,html.s360vr-raiz body{margin:0;height:100%;overflow:hidden;back
   .s360vr-hud__marca{display:none}
   .s360vr-toast,.s360vr-ayuda{bottom:max(92px,calc(env(safe-area-inset-bottom) + 84px))}
 }
-@media (max-width:480px){.s360vr-card{gap:10px;padding-top:18px;padding-bottom:18px}.s360vr-pasos svg{width:34px;height:34px}.s360vr-pasos li span{display:none}.s360vr-pasos li{padding-top:8px;padding-bottom:8px}}
+@media (max-width:480px){.s360vr-ayuda{border-radius:18px;width:calc(100% - 28px);padding:10px 16px;line-height:1.35}.s360vr-card{gap:10px;padding-top:18px;padding-bottom:18px}.s360vr-pasos svg{width:34px;height:34px}.s360vr-pasos li span{display:none}.s360vr-pasos li{padding-top:8px;padding-bottom:8px}}
 @media (max-height:700px){.s360vr-pasos li{padding:6px 12px}.s360vr-card{gap:10px;padding:18px 22px}.s360vr-btn{min-height:64px}}
 html.s360vr-en-vr .s360vr-ov,html.s360vr-en-vr .s360vr-hud,html.s360vr-en-vr .s360vr-salir,html.s360vr-en-vr .s360vr-ayuda{visibility:hidden}
+.s360vr-puntos{white-space:nowrap;max-width:100%}
+.s360vr-tk{position:absolute;left:0;right:0;bottom:0;z-index:30;padding:10px max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:color-mix(in srgb,var(--vr-f) 92%,var(--vr-p) 8%);border-top:1px solid var(--vr-line);font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;transform:translateY(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s linear .3s;touch-action:manipulation;box-shadow:0 -20px 60px rgba(0,0,0,.45);-webkit-user-select:none;user-select:none}
+.s360vr-tk *{box-sizing:border-box}
+.s360vr-tk.is-on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.s360vr-tk__in{max-width:1120px;margin:0 auto;display:grid;gap:8px}
+.s360vr-tk__f{display:flex;gap:8px;justify-content:center}
+.s360vr-tk button{appearance:none;flex:1 1 0;min-width:0;height:clamp(52px,6.2vmin,78px);padding:0;border-radius:12px;border:1px solid var(--vr-line);background:color-mix(in srgb,var(--vr-card) 82%,#fff 7%);color:var(--vr-fg);font-weight:600;font-size:clamp(19px,2.6vmin,29px);line-height:1;font-family:inherit;cursor:pointer;touch-action:manipulation}
+.s360vr-tk button:active,.s360vr-tk button.is-on{background:var(--vr-p);border-color:var(--vr-p);color:#fff}
+.s360vr-tk button[data-k=esp]{flex:4.2;font-size:clamp(13px,1.7vmin,17px);color:var(--vr-mut)}
+.s360vr-tk button[data-a]{flex:1.7;font-size:clamp(14px,1.9vmin,20px);font-weight:700}
+.s360vr-tk button[data-k=sig]{flex:2.4;background:var(--vr-p);border-color:var(--vr-p);color:#fff}
+html.s360vr-tk-on .s360vr-ov .s360vr-card{max-height:calc(100% - var(--vr-tk-h,0px) - 26px);margin-top:auto;margin-bottom:calc(var(--vr-tk-h,0px) + 14px);overflow:auto;touch-action:pan-y;scrollbar-width:none}
+html.s360vr-tk-on .s360vr-pie{display:none}
+html.s360vr-en-vr .s360vr-tk{visibility:hidden}
+@media (orientation:portrait) and (min-width:900px) and (min-height:1400px){.s360vr-card,.s360vr-hud,.s360vr-salir,.s360vr-toast,.s360vr-ayuda,.s360vr-atr,.s360vr-pie{zoom:1.5}html.s360vr-tk-on .s360vr-ov .s360vr-card{max-height:calc(100% - var(--vr-tk-h,0px)/1.5 - 20px);margin-bottom:calc(var(--vr-tk-h,0px)/1.5 + 10px)}}
 @media (prefers-reduced-motion:reduce){.s360vr-atr__cta{animation:none}.s360vr-card,.s360vr-ov,.s360vr-hud,.s360vr-toast{transition-duration:.01s}}
 `;
   document.head.appendChild(el('style', { id: 's360vr-css', text: css }));
@@ -958,6 +977,48 @@ function abrirAviso(cont, cfg) {
   ov.appendChild(el('div', { class: 's360vr-card', role: 'dialog', 'aria-modal': 'true', 'aria-label': a.titulo || 'Aviso de privacidad' }, [el('h2', { class: 's360vr-h1', style: 'font-size:clamp(22px,3.2vh,30px)', text: a.titulo || 'Aviso de privacidad' }), el('div', { class: 's360vr-aviso-txt', text: texto }), el('button', { type: 'button', class: 's360vr-btn', text: 'Entendido', onclick: () => ov.cerrar() })]));
 }
 
+/* Teclado en pantalla del registro: para kioscos táctiles sin teclado físico. En celular se usa el del sistema.
+   config.registro.teclado: 'auto' (por defecto: pantallas táctiles con lado corto de 700 px o más), true (siempre) o false (nunca). */
+function tecladoEnPantalla(cfg) { const t = cfg.registro ? cfg.registro.teclado : null; if (t === true || t === 'siempre') return true; if (t === false || t === 'nunca') return false; return (navigator.maxTouchPoints || 0) > 0 && Math.min(window.innerWidth, window.innerHeight) >= 700; }
+function crearTeclado(cont, entradas, forzado) {
+  cont.querySelectorAll('.s360vr-tk').forEach((x) => x.remove());
+  const FILAS = [['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'], ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'], ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ñ'], ['may', 'z', 'x', 'c', 'v', 'b', 'n', 'm', 'bor'], ['@', '.', '_', '-', 'esp', '.com', 'sig']];
+  const NOMBRE = { may: 'Mayús', bor: 'Borrar', esp: 'espacio', sig: 'Siguiente' }, raizHtml = document.documentElement;
+  let activo = null, may = false, tOcultar = null, puntero = forzado ? 'touch' : 'mouse';
+  const dentro = el('div', { class: 's360vr-tk__in' }), raiz = el('div', { class: 's360vr-tk', role: 'group', 'aria-label': 'Teclado en pantalla' }, dentro), letras = [];
+  FILAS.forEach((f) => dentro.appendChild(el('div', { class: 's360vr-tk__f' }, f.map((k) => { const b = el('button', { type: 'button', tabindex: '-1', 'data-k': k, 'data-a': (NOMBRE[k] && k !== 'esp') || k === '.com' ? '1' : null, 'aria-label': NOMBRE[k] || k, text: NOMBRE[k] || k }); if (k.length === 1 && /[a-zñ]/.test(k)) letras.push(b); return b; }))));
+  cont.appendChild(raiz);
+  const bMay = raiz.querySelector('[data-k=may]');
+  const pintar = () => { letras.forEach((b) => { b.textContent = may ? b.dataset.k.toUpperCase() : b.dataset.k; }); bMay.classList.toggle('is-on', may); const ult = activo && entradas.indexOf(activo) === entradas.length - 1; raiz.querySelector('[data-k=sig]').textContent = ult ? 'Listo' : 'Siguiente'; };
+  const autoMay = () => { may = !!activo && activo.type === 'text' && (activo.value === '' || /\s$/.test(activo.value)); };
+  const medir = () => { raizHtml.style.setProperty('--vr-tk-h', raiz.offsetHeight + 'px'); };
+  function mostrar(inp) { clearTimeout(tOcultar); activo = inp; autoMay(); pintar(); raiz.classList.add('is-on'); raizHtml.classList.add('s360vr-tk-on'); medir(); setTimeout(() => { if (activo === inp && inp.isConnected) { try { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* */ } } }, 80); }
+  function ocultar() { activo = null; raiz.classList.remove('is-on'); raizHtml.classList.remove('s360vr-tk-on'); }
+  function pulsar(k) {
+    const i = activo; if (!i || !i.isConnected) return; const v = i.value; let a = v.length, b = v.length; try { if (i.selectionStart != null) { a = i.selectionStart; b = i.selectionEnd; } } catch (e) { /* los campos de correo no dan la posición del cursor */ }
+    const fijar = (txt, pos) => { i.value = txt; try { i.setSelectionRange(pos, pos); } catch (e) { /* */ } }, max = i.maxLength > 0 ? i.maxLength : 120;
+    if (k === 'may') { may = !may; pintar(); return; }
+    if (k === 'sig') { const n = entradas[entradas.indexOf(i) + 1]; if (n && n.isConnected) n.focus({ preventScroll: true }); else { i.blur(); ocultar(); } return; }
+    if (k === 'bor') { if (a !== b) fijar(v.slice(0, a) + v.slice(b), a); else if (a > 0) fijar(v.slice(0, a - 1) + v.slice(a), a - 1); }
+    else { const t = k === 'esp' ? ' ' : (may && k.length === 1 ? k.toUpperCase() : k); if (v.length - (b - a) + t.length <= max) fijar(v.slice(0, a) + t + v.slice(b), a + t.length); }
+    i.dispatchEvent(new Event('input', { bubbles: true })); autoMay(); pintar();
+  }
+  raiz.addEventListener('pointerdown', (ev) => { ev.preventDefault(); const b = ev.target.closest && ev.target.closest('button'); if (!b) return; const i = activo; pulsar(b.dataset.k); if (i && activo === i && document.activeElement !== i) i.focus({ preventScroll: true }); });
+  raiz.addEventListener('mousedown', (ev) => ev.preventDefault());
+  const alPuntero = (ev) => { puntero = forzado ? 'touch' : (ev.pointerType || 'mouse'); };
+  cont.addEventListener('pointerdown', alPuntero, true);
+  entradas.forEach((inp) => {
+    inp.setAttribute('inputmode', 'none');
+    inp.addEventListener('pointerdown', (ev) => { if ((forzado || ev.pointerType !== 'mouse') && document.activeElement === inp) mostrar(inp); });
+    inp.addEventListener('focus', () => { clearTimeout(tOcultar); if (puntero !== 'mouse' || activo) mostrar(inp); });
+    inp.addEventListener('blur', () => { clearTimeout(tOcultar); tOcultar = setTimeout(() => { if (!entradas.includes(document.activeElement)) ocultar(); }, 140); });
+  });
+  window.addEventListener('resize', medir);
+  return { el: raiz, ocultar, destruir() { clearTimeout(tOcultar); ocultar(); cont.removeEventListener('pointerdown', alPuntero, true); window.removeEventListener('resize', medir); raiz.remove(); } };
+}
+/** Reduce la letra de un elemento de una línea hasta que quepa en su caja (puntajes largos en celular). */
+function ajustarTexto(e, min = 30) { if (!e || !e.isConnected) return; e.style.fontSize = ''; let f = parseFloat(getComputedStyle(e).fontSize) || 60, n = 0; while (e.scrollWidth > e.clientWidth + 1 && f > min && n++ < 40) { f *= 0.94; e.style.fontSize = f.toFixed(1) + 'px'; } }
+
 /** Formulario de registro (propio, o el del kit touch si está cargado). → Promise<registro | null> */
 export function pedirRegistro({ config, contenedor = document.body, datos = null, dentro = null } = {}) {
   const cfg = config.marca && config.textos ? config : normalizar(config), R = cfg.registro, D = datos || crearDatos(cfg), kit = kitTouch(cfg);
@@ -968,7 +1029,8 @@ export function pedirRegistro({ config, contenedor = document.body, datos = null
     chk.addEventListener('change', () => cajaChk.classList.remove('is-mal'));
     const form = el('form', { class: 's360vr-form', novalidate: true }, [...campos.map((x) => x.caja), cajaChk, el('button', { type: 'submit', class: 's360vr-btn', text: R.boton || 'Continuar' }), R.permitirOmitir ? el('button', { type: 'button', class: 's360vr-link s360vr-link--centro', text: R.omitir || 'Ahora no', onclick: () => fin(null) }) : null]);
     let ov = null; const cuerpo = [el('h2', { class: 's360vr-h1', style: 'font-size:clamp(24px,3.6vh,36px)', text: R.titulo }), el('p', { class: 's360vr-p', text: R.subtitulo }), form];
-    function fin(v) { if (ov) ov.cerrar(); resolver(v); }
+    let tk = null;
+    function fin(v) { if (tk) { tk.destruir(); tk = null; } if (ov) ov.cerrar(); resolver(v); }
     form.addEventListener('submit', (e) => {
       e.preventDefault(); let ok = true; const out = {};
       campos.forEach(({ c, inp, err, caja }) => { const v = inp.value.trim(); let m = ''; if (c.requerido && !v) m = 'Este dato es necesario.'; else if (v && c.tipo === 'correo' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) m = 'Revisa el correo: falta algo.'; else if (v && c.tipo === 'telefono' && v.replace(/\D/g, '').length < 10) m = 'Escribe los 10 dígitos.'; err.textContent = m; caja.classList.toggle('is-mal', !!m); if (m && ok) { ok = false; inp.focus(); } out[c.id] = v; });
@@ -976,6 +1038,7 @@ export function pedirRegistro({ config, contenedor = document.body, datos = null
       if (!ok) return; out.acepta = true; fin(D.saveLead(out));
     });
     if (dentro) { dentro.replaceChildren(...cuerpo); } else { ov = capaOv(contenedor, 's360vr-ov--centro'); ov.appendChild(el('div', { class: 's360vr-card s360vr-card--scroll', role: 'dialog', 'aria-modal': 'true' }, cuerpo)); }
+    if (tecladoEnPantalla(cfg)) tk = crearTeclado(contenedor, campos.map((x) => x.inp), cfg.registro.teclado === true || cfg.registro.teclado === 'siempre');
   });
 }
 
@@ -996,7 +1059,8 @@ export function showLobby({ config, app = null, contenedor = null, visitante = n
   const atr = el('button', { type: 'button', class: 's360vr-atr', 'aria-label': T.comenzar }, [el('span', { class: 's360vr-h1', text: T.titulo }), el('span', { class: 's360vr-atr__cta', html: SVG.toque + `<span>${esc(T.comenzar)}</span>` })]);
   ov.append(tarjeta, atr); if (cfg.pie) ov.appendChild(el('div', { class: 's360vr-pie', text: cfg.pie }));
   let vis = visitante, tAtr = null, cerrado = false, enForm = false;
-  const despertar = () => { ov.classList.remove('is-atr'); clearTimeout(tAtr); if (cfg.pantalla.atraccion > 0 && !cerrado) tAtr = setTimeout(() => { const ocupado = enForm && [...tarjeta.querySelectorAll('input')].some((i) => i.value || i === document.activeElement); if (ocupado || cont.querySelector('.s360vr-ov--centro')) { despertar(); return; } ov.classList.add('is-atr'); if (enForm) pasoBienvenida(); }, cfg.pantalla.atraccion * 1000); };
+  const MARGEN_LISTO = 45, MARGEN_FORM = 30;   // segundos mínimos antes de volver a atracción: recién registrado (falta un toque) y con el formulario abierto
+  const despertar = () => { ov.classList.remove('is-atr'); clearTimeout(tAtr); if (cfg.pantalla.atraccion > 0 && !cerrado) tAtr = setTimeout(() => { const ocupado = enForm && [...tarjeta.querySelectorAll('input')].some((i) => i.value || i === document.activeElement); if (ocupado || cont.querySelector('.s360vr-ov--centro')) { despertar(); return; } ov.classList.add('is-atr'); /* quien se registró (o dijo «ahora no») y se fue no le deja su lugar al siguiente */ if (enForm || api.listo || vis !== visitante) { vis = visitante; api.listo = null; pasoBienvenida(); } }, Math.max(cfg.pantalla.atraccion, api.listo ? MARGEN_LISTO : enForm ? MARGEN_FORM : 0) * 1000); };
   ['pointerdown', 'keydown', 'input'].forEach((e) => ov.addEventListener(e, () => { if (app) app.audio.desbloquear(); despertar(); }, true));
   atr.addEventListener('click', despertar);
 
@@ -1020,11 +1084,11 @@ export function showLobby({ config, app = null, contenedor = null, visitante = n
   }
   function pasoRegistro(cual) {
     enForm = true; const kit = kitTouch(cfg);
-    const seguir = (reg) => { enForm = false; if (reg) vis = reg; pasoBienvenida(); pasoBienvenida.elegir.omitido = true; if (reg || cfg.registro.permitirOmitir) { /* el navegador exige un gesto para entrar a VR: se pide un toque más */ api.listo = cual; resaltar(cual); } };
+    const seguir = (reg) => { enForm = false; if (reg) vis = reg; pasoBienvenida(); pasoBienvenida.elegir.omitido = true; if (reg || cfg.registro.permitirOmitir) { /* el navegador exige un gesto para entrar a VR: se pide un toque más */ api.listo = cual; resaltar(cual); } despertar(); };
     if (kit) kit.lead.open({ titulo: cfg.registro.titulo, subtitulo: cfg.registro.subtitulo }).then(seguir); else pedirRegistro({ config: cfg, contenedor: cont, datos, dentro: cuerpo }).then(seguir);
   }
   function resaltar(cual) { const b = cuerpo.querySelectorAll('.s360vr-btn'); b.forEach((x) => { const esVR = x.innerHTML.includes(esc(T.entrarVR)); if ((cual === 'vr') === esVR && !x.disabled) { x.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 700, iterations: 2 }); x.focus({ preventScroll: true }); } }); const h = cuerpo.querySelector('.s360vr-h1'); if (h && vis && vis.nombre) h.textContent = `¡Listo, ${String(vis.nombre).trim().split(/\s+/)[0]}!`; const p = cuerpo.querySelector('.s360vr-p'); if (p && vis) p.textContent = cual === 'vr' ? 'Ponte los lentes y toca el botón para entrar.' : 'Toca el botón para comenzar el recorrido.'; }
-  const api = { el: ov, get visitante() { return vis; }, atraccion(b) { ov.classList.toggle('is-atr', !!b); if (!b) despertar(); }, cerrar() { cerrado = true; clearTimeout(tAtr); return ov.cerrar(); } };
+  const api = { el: ov, listo: null, get visitante() { return vis; }, atraccion(b) { ov.classList.toggle('is-atr', !!b); if (!b) despertar(); }, cerrar() { cerrado = true; clearTimeout(tAtr); return ov.cerrar(); } };
   pasoBienvenida(); despertar();
   return api;
 }
@@ -1042,7 +1106,7 @@ export function showFinal({ config, app = null, contenedor = null, resumen = {},
   const conPuntos = typeof resumen.puntos === 'number', top = conPuntos ? datos.leaderboard.top(5) : [];
   let s = segundos == null ? cfg.sesion.segundosFinal : segundos, iv = null, hecho = false;
   const cuenta = el('div', { class: 's360vr-cuenta' }), pinta = () => { cuenta.textContent = `Regresamos al inicio en ${s} s`; };
-  const volver = () => { if (hecho) return; hecho = true; clearInterval(iv); ov.cerrar().then(() => onVolver && onVolver()); };
+  const volver = () => { if (hecho) return; hecho = true; clearInterval(iv); window.removeEventListener('resize', cabe); ov.cerrar().then(() => onVolver && onVolver()); };
   const nombre = resumen.nombre ? String(resumen.nombre).trim().split(/\s+/)[0] : '';
   ov.appendChild(el('div', { class: 's360vr-card s360vr-card--scroll', role: 'dialog', 'aria-label': T.finTitulo }, [
     el('div', { class: 's360vr-card__top' }, [marcaDOM(cfg), conPuntos && resumen.posicion ? el('span', { class: 's360vr-chip', text: `Lugar ${resumen.posicion} de hoy` }) : null]),
@@ -1054,6 +1118,7 @@ export function showFinal({ config, app = null, contenedor = null, resumen = {},
   ]));
   if (cfg.pie) ov.appendChild(el('div', { class: 's360vr-pie', text: cfg.pie }));
   pinta(); if (s > 0) iv = setInterval(() => { s--; pinta(); if (s <= 0) volver(); }, 1000); else cuenta.remove();
+  const cabe = () => ajustarTexto(ov.querySelector('.s360vr-puntos')); cabe(); requestAnimationFrame(cabe); window.addEventListener('resize', cabe);
   return { el: ov, cerrar: volver };
 }
 
@@ -1095,15 +1160,19 @@ export function menuPersonal({ config, app = null, contenedor = null, onReinicia
  *   construir:(app)=>void|Promise<void>,          // arma la escena (una sola vez)
  *   alIniciar?:(app, ctx:{modo:'vr'|'pantalla', visitante:object|null})=>void,   // cada vez que entra un visitante
  *   alTerminar?:(app, resumen:{motivo,puntos,duracion,modo,visitante})=>void,
+ *   alPedirTerminar?:(app)=>boolean|void,          // botón «Terminar»: devuelve false para cerrar tú la sesión
+ *   datosPartida?:(app, resumen)=>object,          // columnas extra que se guardan en la partida
  *   conPuntos?:boolean, duracion?:number }} o
  * @returns {Promise<{app, lobby:()=>void, terminar:(motivo?)=>void}>}
  */
-export async function experiencia({ config, contenedor = document.body, construir, alIniciar, alTerminar, conPuntos = false, duracion } = {}) {
+export async function experiencia({ config, contenedor = document.body, construir, alIniciar, alTerminar, alPedirTerminar, datosPartida, conPuntos = false, duracion } = {}) {
   const app = createVRApp({ container: contenedor, config }), cfg = app.config, T = cfg.textos;
   if (construir) await construir(app);
   let lobby = null, final = null, visitante = null, aviso = null, enFlujo = false;
   const ayuda = el('div', { class: 's360vr-ayuda', text: T.pasosPantalla }), bSalir = el('button', { type: 'button', class: 's360vr-salir', 'aria-label': 'Terminar recorrido', html: SVG.salir + '<span>Terminar</span>' });
-  app.capa.append(ayuda, bSalir); bSalir.addEventListener('click', () => app.sesion.terminar('completado'));
+  app.capa.append(ayuda, bSalir);
+  // «Terminar»: si la experiencia da alPedirTerminar(app) y devuelve false, ella misma cierra (p. ej. muestra su resultado antes)
+  bSalir.addEventListener('click', () => { if (alPedirTerminar) { let r; try { r = alPedirTerminar(app); } catch (e) { console.error('[s360vr] alPedirTerminar', e); } if (r === false) return; } app.sesion.terminar('completado'); });
   const esqDer = el('div', { class: 's360vr-esquina s360vr-esquina--der', 'aria-hidden': 'true' }); app.contenedor.appendChild(esqDer); let tAdm = null;
   esqDer.addEventListener('pointerdown', () => { tAdm = setTimeout(() => menuPersonal({ config: cfg, app, onReiniciar: () => app.emit('reiniciar', { origen: 'menu' }) }), 3000); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach((e) => esqDer.addEventListener(e, () => clearTimeout(tAdm)));
 
@@ -1133,8 +1202,11 @@ export async function experiencia({ config, contenedor = document.body, construi
     let reg = visitante;
     if (!silencioso && cfg.registro.momento === 'despues' && !reg) reg = await pedirRegistro({ config: cfg, contenedor: app.contenedor, datos: app.datos });
     const play = { modo: r.modo, motivo: r.motivo, duracion: r.duracion }; if (conPuntos) play.puntos = r.puntos; if (reg) { play.nombre = reg.nombre || ''; play.registro = reg.id; }
+    // columnas extra de la partida (una sola fila en el CSV): datosPartida(app, resumen) → objeto
+    if (datosPartida) { try { const x = datosPartida(app, resumen); if (x && typeof x === 'object') for (const k of Object.keys(x)) if (!(k in play)) play[k] = x[k]; } catch (e) { console.error('[s360vr] datosPartida', e); } }
     app.datos.savePlay(play);
-    let pos = null; if (conPuntos && !silencioso) pos = app.datos.leaderboard.add(reg && reg.nombre ? reg.nombre : 'Visitante', r.puntos);
+    // una partida sin puntos no entra a la tabla de mejores
+    let pos = null; if (conPuntos && !silencioso && r.puntos > 0) pos = app.datos.leaderboard.add(reg && reg.nombre ? reg.nombre : 'Visitante', r.puntos);
     if (silencioso || !cfg.sesion.mostrarFinal) { irLobby(); return; }
     final = showFinal({ config: cfg, app, resumen: { puntos: conPuntos ? r.puntos : undefined, nombre: reg && reg.nombre, idPuntaje: pos && pos.id, posicion: pos && pos.posicion }, onVolver: irLobby });
   });
