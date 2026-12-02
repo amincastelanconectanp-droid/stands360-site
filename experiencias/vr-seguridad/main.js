@@ -10,7 +10,9 @@ import { construirEscena } from './escena.js';
 import { lienzo, textura } from './util.js';
 
 const CFG = window.S360_CONFIG || {};
-const Q = new URLSearchParams(location.search), PRUEBA = Q.get('prueba') === '1';
+/* Ayudas de prueba (?prueba=1&tiempo=…): SOLO funcionan abriendo la página en el mismo equipo (localhost).
+   En un link publicado se ignoran, para que nadie cambie el reloj ni las reglas desde la dirección. */
+const Q = new URLSearchParams(location.search), LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname), PRUEBA = LOCAL && Q.get('prueba') === '1';
 
 if (PRUEBA && Q.get('rapido') === '1') { CFG.pantalla = { ...(CFG.pantalla || {}), pixelRatioMax: 0.5 }; CFG.render = { ...(CFG.render || {}), sombras: false }; }   // solo para pruebas automáticas en equipos sin tarjeta gráfica
 /* ---------- Valores por defecto (por si el config omite algo) ---------- */
@@ -155,14 +157,36 @@ experiencia({
       app.ui.toast(`${T.error}${J.penalizacion ? `  −${J.penalizacion} ${SUF}` : ''}`, { ms: 1700 });
       pintarHud();
     }
+    /* Las zonas que se pueden señalar son cajas invisibles alrededor de cada objeto. Un toque que solo las atraviesa
+       rumbo al piso no es un señalamiento: se toma como «quiero caminar ahí» y no penaliza. */
+    const _ry = new THREE.Raycaster(), _ro = new THREE.Vector3(), _rd = new THREE.Vector3(), _rl = new THREE.Vector3(), _rn = new THREE.Vector3(); _ry.far = 60;
+    const seVe = (o) => { for (let x = o; x; x = x.parent) { if (!x.visible || x === app.rig) return false; } return true; };
+    /** true = tocó algo sólido dentro del volumen · { x, z } = tocó el piso a través del volumen · false = el toque siguió de largo */
+    function sobreObjeto(volumen, e) {
+      if (!e || !e.punto) return true;
+      try {
+        if (typeof e.mano === 'number') app.renderer.xr.getController(e.mano).getWorldPosition(_ro); else app.camera.getWorldPosition(_ro);
+        _rd.copy(e.punto).sub(_ro); const d0 = _rd.length(); if (d0 < 1e-3) return true; _rd.multiplyScalar(1 / d0); _ry.set(_ro, _rd);
+        const hits = _ry.intersectObjects(app.scene.children, true);
+        for (const hit of hits) {
+          const o = hit.object, m = o.material; if (!o.isMesh || (o.name || '').startsWith('vol:') || !seVe(o) || !m || m.visible === false || m.depthTest === false) continue;
+          if (hit.distance <= d0 + 0.03) return true;     // algo sólido delante o en la cara del volumen: sí es un señalamiento
+          if (hit.face) { _rn.copy(hit.face.normal).transformDirection(o.matrixWorld); const y = app.nav.permitido(hit.point.x, hit.point.z); if (_rn.y > 0.85 && y !== null && Math.abs(hit.point.y - y) < 0.05) return { x: hit.point.x, z: hit.point.z }; if (_rn.y > 0.85 && hit.point.y < 0.05) return false; }
+          const g = volumen.geometry.parameters; _rl.copy(hit.point); volumen.worldToLocal(_rl);
+          return Math.abs(_rl.x) <= g.width / 2 + 0.08 && Math.abs(_rl.y) <= g.height / 2 + 0.08 && Math.abs(_rl.z) <= g.depth / 2 + 0.08;
+        }
+        return false;
+      } catch (err) { return true; }
+    }
+    function enFalso(volumen, e) { const s = sobreObjeto(volumen, e); if (s === true) { error(e); return; } if (s && P && P.modo !== 'vr') app.nav.ir(s.x, s.z); }
     function tocar(clave, e) {
       if (!jugando()) return; const r = E.riesgos[clave];
-      if (!r.activo) return error(e);
+      if (!r.activo) return enFalso(r.vol, e);
       if (P.encontrados.has(clave)) { app.ui.toast(T.yaEncontrado, { ms: 1400, tipo: 'ok' }); return; }
       acierto(clave, e);
     }
     Object.values(E.riesgos).forEach((r) => app.interact.add(r.vol, { sonido: false, onSelect: (e) => tocar(r.clave, e) }));
-    E.senuelos.forEach((v) => app.interact.add(v, { sonido: false, onSelect: (e) => { if (jugando()) error(e); } }));
+    E.senuelos.forEach((v) => app.interact.add(v, { sonido: false, onSelect: (e) => { if (jugando()) enFalso(v, e); } }));
     Object.values(E.riesgos).forEach((r) => r.fijar(r.activo));      // respeta "activo" después de registrar
 
     /* ---------- Pista ---------- */
@@ -236,15 +260,15 @@ experiencia({
       app.sesion.fijarPuntos(P.total); app.sesion.terminar(motivo);
     }
 
-    /* El botón «Terminar» del kit cerraría la sesión sin mostrar el resultado: se intercepta. */
-    app.capa.addEventListener('click', (ev) => {
-      const b = ev.target.closest && ev.target.closest('.s360vr-salir'); if (!b || !P) return; ev.stopPropagation(); ev.preventDefault();
+    /* El botón «Terminar» del kit cerraría la sesión sin mostrar el resultado: primero se muestra (gancho alPedirTerminar). */
+    construir.pedirTerminar = () => {
+      if (!P) return true;
       if (P.fase === 'jugando' || P.fase === 'ficha') finalizar('completado'); else if (P.fase === 'resultado' || P.fase === 'repaso') { clearTimeout(tRes); res.classList.remove('is-on'); concluir(); }
-    }, true);
+      return false;
+    };
 
     /* ---------- Datos extra de cada partida (una sola fila en el CSV) ---------- */
-    const guardar0 = app.datos.savePlay.bind(app.datos);
-    app.datos.savePlay = (p) => { const x = extraPartida; extraPartida = null; return guardar0(x ? { ...p, ...x } : p); };
+    construir.datosPartida = () => { const x = extraPartida; extraPartida = null; return x; };   // gancho datosPartida del kit
 
     /* ---------- Atracción: resalta un riesgo de ejemplo mientras pasa la cámara ---------- */
     const etq = app.ui.etiqueta({ texto: ' ', alto: 0.16, posicion: [0, -10, 0], color: '#f2a915' }); etq.objeto.material.depthTest = false; etq.objeto.renderOrder = 31; etq.objeto.raycast = () => {}; etq.visible(false);
@@ -277,7 +301,7 @@ experiencia({
         if (!P.pistaLista && !faro.visible && P.sinAcierto >= J.pistaSegundos) { if (P.modo === 'vr') darPista(false); else { P.pistaLista = true; bPista.classList.add('is-on'); } }
       }
       // durante el resultado y el repaso nadie tiene que tocar la pantalla: se evita el aviso de inactividad
-      if (P.fase === 'resultado' || P.fase === 'repaso' || P.fase === 'ficha') { tAct += dt; if (tAct > 1) { tAct = 0; app.emit('actividad'); } }
+      if (P.fase === 'resultado' || P.fase === 'repaso' || P.fase === 'ficha') { const ahora = performance.now(); if (ahora - tAct > 1000) { tAct = ahora; app.emit('actividad'); } }   // con reloj real: no depende de los cuadros por segundo
     });
 
     /* ---------- Entre visitantes ---------- */
@@ -320,6 +344,8 @@ experiencia({
 
   alIniciar(app, { modo, visitante }) { construir.iniciar(modo, visitante); },
   alTerminar(app, resumen) { construir.terminar(resumen); },
+  alPedirTerminar() { return construir.pedirTerminar ? construir.pedirTerminar() : true; },
+  datosPartida() { return construir.datosPartida ? construir.datosPartida() : null; },
 });
 
 /* Enlace entre construir() y los ganchos de experiencia() */

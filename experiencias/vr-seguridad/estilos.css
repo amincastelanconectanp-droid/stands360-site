@@ -97,3 +97,5 @@
   .seg-pista{zoom:1.5}
 }
 .seg-fin .s360vr-toast{display:none!important}
+/* durante el resultado y el repaso no se muestran las instrucciones de inicio */
+.seg-fin .s360vr-ayuda,.seg-con-ficha .s360vr-ayuda{opacity:0!important}

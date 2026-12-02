@@ -175,7 +175,7 @@ window.S360_CONFIG = {
     etiqueta: 'Recorrido de seguridad',
     titulo: 'Encuentra los riesgos antes de que causen un accidente',
     subtitulo: 'Tienes dos minutos para recorrer el área y señalar todo lo que veas mal.',
-    entrarVR: 'Entrar con lentes',
+    entrarVR: 'Jugar con lentes',
     verPantalla: 'Jugar en esta pantalla',
     comenzar: 'Toca para comenzar',
     sinVR: 'Para jugar con lentes, abre esta página en el navegador de tus Meta Quest.',
@@ -221,6 +221,7 @@ window.S360_CONFIG = {
      Se pide en la pantalla normal, ANTES de jugar. */
   registro: {
     momento: 'antes',            // 'antes' de jugar, 'despues' de terminar o 'nunca'
+    teclado: 'auto',             // Teclado en pantalla para kioscos sin teclado físico: 'auto' (solo pantallas táctiles grandes), true o false
     titulo: 'Regístrate para jugar',
     subtitulo: 'Tu nombre aparecerá en la tabla de mejores del día.',
     boton: 'Continuar',

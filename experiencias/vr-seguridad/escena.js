@@ -195,7 +195,7 @@ export function construirEscena(app, CFG) {
     x.fijar = (activo) => {
       x.activo = !!activo; if (x.malo) x.malo.visible = x.activo; if (x.bueno) x.bueno.visible = !x.activo;
       app.interact.activar(x.vol, x.activo || x.siempre);
-      if (x.obst && Array.isArray(app.nav._obstaculos)) { const l = app.nav._obstaculos, i = l.indexOf(x.obst); if (x.activo && i < 0) l.push(x.obst); if (!x.activo && i >= 0) l.splice(i, 1); }
+      if (x.obst) app.nav.activarObstaculo(x.obst, x.activo);
       if (x.alCambiar) x.alCambiar(x.activo);
     };
     R[clave] = x; return x;
