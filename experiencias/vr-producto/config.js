@@ -55,8 +55,9 @@ window.S360_CONFIG = {
   /* ---------- REGISTRO DE VISITANTES (opcional) ---------- */
   registro: {
     momento: 'antes',              // 'antes' de entrar, 'despues' de terminar o 'nunca'
+    teclado: 'auto',             // Teclado en pantalla para kioscos sin teclado físico: 'auto' (solo pantallas táctiles grandes), true o false
     titulo: 'Regístrate para comenzar',
-    subtitulo: 'Te enviamos la ficha técnica de los equipos que veas.',
+    subtitulo: 'Tus datos nos ayudan a darte seguimiento después del evento.',
     boton: 'Continuar',
     omitir: 'Ahora no',
     permitirOmitir: true,          // false = el registro es obligatorio
