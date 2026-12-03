@@ -99,11 +99,11 @@ quiz:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 
 cat:'<path d="M3 6h18M3 12h18M3 18h12"/>',cam:'<path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>',hand:'<path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 16 0v-3a2 2 0 0 0-4 0"/>',
 vr:'<path d="M3 8h18v8h-6l-3-3-3 3H3z"/>',screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',proj:'<rect x="2" y="9" width="12" height="8" rx="2"/><circle cx="8" cy="13" r="2"/><path d="M14 11l8-4v12l-8-4"/>',
 floor:'<path d="M2 20l4-12h12l4 12z"/><path d="M12 8v12M5 14h14"/>',data:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',sign:'<path d="M3 21l3-1 11-11-2-2L4 18z"/><path d="M14 6l2 2"/>',photo:'<rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>'};
-const DEMOS=[{t:'Knadian Arcade',d:'3 juegos de marca para pantalla touch',img:'arcade.jpg',src:'/proveedores/knadian/v1/juegos.html'},
+const DEMOS=[{t:'Arcade de marca',d:'3 juegos con los productos de la marca para pantalla touch',img:'arcade.jpg',src:'arcade-marca/index.html'},
 {t:'Trivia de marca',d:'Preguntas con tiempo, racha, comodín y premio por nivel',img:'demo-trivia.jpg',src:'trivia/index.html'},
 {t:'Video mapping',d:'Animación proyectada sobre el stand',img:'mapping.jpg',src:'mapping.html'},
-{t:'Recorrido 3D del stand',d:'Listo para lentes de realidad virtual',img:'recorrido.jpg',src:'/proveedores/knadian/v1/recorrido3d.html?v=V1'},
-{t:'Show de luces LED',d:'Todas las luces del stand al ritmo de la música, desde el celular',img:'lightshow.jpg',src:'/show/knadian/3d/?v=V1&s=show'},
+{t:'Recorrido 3D del stand',d:'Listo para lentes de realidad virtual',img:'recorrido.jpg',src:'stand-demo/3d/recorrido3d.html?v=V3'},
+{t:'Show de luces LED',d:'Todas las luces del stand al ritmo de la música, desde el celular',img:'lightshow.jpg',src:'stand-demo/3d/index.html?v=V3&s=show'},
 {t:'Ruleta de premios',d:'Gira con el dedo; controla existencias y un giro por persona',img:'demo-ruleta.jpg',src:'ruleta/index.html'},
 {t:'Memorama de productos',d:'Pares con los productos y su beneficio clave',img:'demo-memorama.jpg',src:'memorama/index.html'},
 {t:'Raspa y gana',d:'Tarjeta metálica que se raspa con el dedo y revela el premio',img:'demo-raspa.jpg',src:'raspa-y-gana/index.html'},
@@ -122,7 +122,7 @@ const CATS=[
 {i:'cat',t:'Catálogo interactivo',d:'Busca por categoría, modelo o aplicación; cada producto tiene foto, ficha y un QR para pedir cotización.',a:'Atiende cuando el staff está ocupado',dt:'Productos consultados y cotizaciones',eq:'Kiosco touch'},
 {i:'sign',t:'Muro de mensajes',d:'El visitante escribe o firma en la pantalla y su mensaje aparece en la pantalla grande del stand.',a:'Participación visible desde el pasillo',dt:'Nombre y correo',eq:'Touch + pantalla grande'}]},
 {h:'Cámara y gestos',p:'Experiencias que se juegan sin tocar: la cámara sigue la mano o el cuerpo del visitante.',items:[
-{i:'hand',t:'Juegos sin tocar',d:'El visitante mueve la mano frente a una cámara para atrapar, esquivar o armar. Ya probado en el juego Motor frío del Knadian Arcade.',a:'Llama la atención de quien pasa',dt:'Puntaje y registro',eq:'Cámara web + pantalla',demo:0},
+{i:'hand',t:'Juegos sin tocar',d:'El visitante mueve la mano frente a una cámara para atrapar, esquivar o armar. Ya probado en el juego Motor frío del Arcade de marca.',a:'Llama la atención de quien pasa',dt:'Puntaje y registro',eq:'Cámara web + pantalla',demo:0},
 {i:'photo',t:'Foto de marca con QR',d:'Foto con marco de la marca o fondo del producto; el visitante la descarga con un QR y la comparte en redes.',a:'Contenido en redes con la marca',dt:'Correo o teléfono para enviar la foto',eq:'Cámara + pantalla'},
 {i:'cam',t:'Espejo de realidad aumentada',d:'El visitante se ve en pantalla con elementos de la marca: casco, uniforme, producto flotando o filtro animado.',a:'Diversión inmediata y fotos',dt:'Opcional con QR',eq:'Cámara + pantalla vertical'}]},
 {h:'Realidad virtual en pantalla grande',p:'Una persona usa los lentes y todo el pasillo ve en la pantalla lo que está viviendo.',items:[
