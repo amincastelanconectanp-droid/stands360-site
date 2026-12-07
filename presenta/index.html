@@ -1,0 +1,245 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>STANDS 360 Presenta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+:root{--bg:#060b19;--bg2:#0c1530;--card:#101b38;--line:#22305a;--fg:#eef2fc;--muted:#9eabcd;--blue:#4f7dff;--blue2:#8fb0ff;--gold:#c9a45a;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#060b19;--fg:#eef2fc;color-scheme:dark}}
+:root[data-theme="light"]{--bg:#060b19;--fg:#eef2fc;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+a{color:inherit}
+.deck{position:fixed;inset:0}
+.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(64px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(84px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));opacity:0;visibility:hidden;transform:scale(1.04);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1),visibility 0s .9s;overflow-y:auto}
+.s.on{opacity:1;visibility:visible;transform:none;transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.s.prev{transform:scale(.96)}
+.in{width:100%;max-width:1180px;margin:auto}
+.r{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.s.on .r{opacity:1;transform:none}
+.s.on .r.d1{transition-delay:.15s}.s.on .r.d2{transition-delay:.3s}.s.on .r.d3{transition-delay:.45s}.s.on .r.d4{transition-delay:.6s}.s.on .r.d5{transition-delay:.75s}.s.on .r.d6{transition-delay:.9s}
+.glow{position:fixed;inset:-20%;background:radial-gradient(circle at 80% 10%,rgba(79,125,255,.22),transparent 45%),radial-gradient(circle at 10% 90%,rgba(201,164,90,.12),transparent 40%);pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-4%,3%)}}
+.grid-bg{position:fixed;inset:0;background-image:linear-gradient(rgba(143,176,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(143,176,255,.05) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 75%);pointer-events:none}
+.kick{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--blue2);margin:0 0 14px;font-weight:600}
+h1,h2{margin:0;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,92px);line-height:.98;font-weight:900}
+h2{font-size:clamp(30px,4.4vw,56px);line-height:1.04;font-weight:800;max-width:20ch}
+.lead{color:var(--muted);font-size:clamp(16px,1.6vw,20px);max-width:60ch;margin:18px 0 0}
+/* portada */
+.cover{text-align:center}
+.logo{width:clamp(110px,14vw,168px);aspect-ratio:1;border-radius:50%;background:#f4f4f2;margin:0 auto 30px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(143,176,255,.10),0 0 80px rgba(79,125,255,.45);animation:pulse 4s ease-in-out infinite}
+.logo img{width:88%;border-radius:50%}
+@keyframes pulse{50%{box-shadow:0 0 0 18px rgba(143,176,255,.05),0 0 120px rgba(79,125,255,.6)}}
+.cover h1{letter-spacing:.06em}
+.cover .tag{font-size:clamp(17px,2vw,24px);color:var(--fg);margin:22px auto 0;max-width:34ch;font-weight:500}
+.cover .lead{margin:14px auto 0}
+.line{height:2px;width:0;background:linear-gradient(90deg,transparent,var(--blue),transparent);margin:28px auto 0;transition:width 1.6s .5s ease}
+.s.on .line{width:min(420px,80%)}
+/* pilares */
+.pil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:34px}
+.p{background:linear-gradient(160deg,var(--card),#0b1430);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0;position:relative;overflow:hidden}
+.p::after{content:"";position:absolute;left:0;top:0;height:3px;width:0;background:var(--blue);transition:width 1s .9s ease}
+.s.on .p::after{width:100%}
+.p .n{font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--blue2)}
+.p svg{width:34px;height:34px;stroke:var(--blue2);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin:14px 0 10px;display:block}
+.p h3{margin:0 0 6px;font-size:19px}
+.p p{margin:0;color:var(--muted);font-size:14.5px}
+/* proceso */
+.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:40px;position:relative}
+.tl::before{content:"";position:absolute;left:10%;right:10%;top:23px;height:2px;background:var(--line)}
+.tl::after{content:"";position:absolute;left:10%;top:23px;height:2px;width:0;background:linear-gradient(90deg,var(--blue),var(--gold));transition:width 2.2s .4s ease}
+.s.on .tl::after{width:80%}
+.st{text-align:center;padding:0 10px;min-width:0;position:relative;z-index:1}
+.st b{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;background:var(--bg2);border:2px solid var(--blue);font-size:17px}
+.st h3{margin:0 0 6px;font-size:16.5px}
+.st p{margin:0;color:var(--muted);font-size:13.5px}
+.note{margin-top:34px;display:flex;gap:14px;align-items:center;background:rgba(79,125,255,.08);border:1px solid rgba(143,176,255,.25);border-radius:14px;padding:14px 18px;color:var(--fg);font-size:15px}
+.note svg{flex:none;width:26px;height:26px;stroke:var(--gold);fill:none;stroke-width:1.8}
+/* red de produccion */
+.two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:34px;align-items:center}
+.big{font-size:clamp(64px,9vw,120px);font-weight:900;line-height:.9;letter-spacing:-.04em;background:linear-gradient(180deg,#fff,#8fb0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big small{display:block;font-size:14px;letter-spacing:.22em;font-weight:600;color:var(--muted);-webkit-text-fill-color:var(--muted);margin-top:10px;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:13px;background:rgba(16,27,56,.7)}
+.wall{background:#fff;border-radius:18px;padding:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45);min-width:0}
+.wall .mq{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.wall .tr{display:flex;width:max-content;animation:mq 40s linear infinite}
+.wall .tr img{height:clamp(70px,9vw,118px);width:auto;max-width:none;display:block}
+@keyframes mq{to{transform:translateX(-50%)}}
+.wall .w2{display:block;width:100%;height:auto;margin-top:8px}
+.wall .w3{display:block;width:100%;height:auto;margin-top:8px;border-radius:10px}
+.foot{color:var(--muted);font-size:12.5px;margin-top:12px}
+/* tarjetas */
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:30px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;min-width:0;transition:transform .3s,border-color .3s}
+.c:hover{transform:translateY(-6px);border-color:var(--blue)}
+.c .ph{aspect-ratio:4/3;overflow:hidden}
+.c .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s}
+.c:hover .ph img{transform:scale(1.08)}
+.c .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.c h3{margin:0;font-size:15.5px}
+.c p{margin:0;color:var(--muted);font-size:13px}
+.c .go{margin-top:auto;padding-top:8px;color:var(--blue2);font-size:13px;font-weight:600}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:26px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:14px 22px;box-shadow:0 14px 34px rgba(79,125,255,.35)}
+.cta:hover{filter:brightness(1.1)}
+.cta.gh{background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--fg)}
+/* knadian */
+.vers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.v{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);text-decoration:none;min-width:0;aspect-ratio:4/3.4;display:block;background:#000}
+.v img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.12);transition:transform 6s ease-out}
+.s.on .v img{transform:scale(1)}
+.v:hover img{transform:scale(1.06)!important;transition:transform 1s}
+.v::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,11,25,0) 35%,rgba(6,11,25,.92))}
+.v .t{position:absolute;left:18px;right:18px;bottom:16px;z-index:1}
+.v .t span{font-size:11.5px;letter-spacing:.2em;color:var(--blue2);font-weight:700}
+.v .t h3{margin:4px 0 4px;font-size:21px}
+.v .t p{margin:0;color:#c7d1ec;font-size:13.5px}
+.v .t b{display:inline-block;margin-top:10px;font-size:13.5px;color:#fff;border-bottom:1px solid var(--blue2)}
+/* cierre */
+.end{text-align:center}
+.end h2{margin:0 auto}
+.end .lead{margin:16px auto 0}
+.ct{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:30px}
+.ct div{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 20px;min-width:200px}
+.ct b{display:block;font-size:11px;letter-spacing:.2em;color:var(--blue2);text-transform:uppercase;margin-bottom:4px}
+.ct span{user-select:all;font-weight:600}
+.tall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:26px auto 0;max-width:980px}
+.tall figure{margin:0;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/9;min-width:0}
+.tall img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.1);transition:transform 7s ease-out}
+.s.on .tall img{transform:scale(1)}
+.tall figcaption{position:absolute;left:12px;bottom:10px;background:rgba(6,11,25,.8);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:12.5px}
+@media (max-width:640px){.tall{grid-template-columns:1fr}}
+/* nav */
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.18em;font-weight:700;color:var(--muted)}
+.brand img{width:26px;height:26px;border-radius:50%}
+.nav{display:flex;align-items:center;gap:10px}
+.nav button{appearance:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(16,27,56,.85);color:var(--fg);font-size:18px;cursor:pointer}
+.nav button:hover{border-color:var(--blue)}
+.nav button:disabled{opacity:.35;cursor:default}
+.cnt{font-size:13px;color:var(--muted);min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+.prog{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--gold));transition:width .6s ease;z-index:6;margin-top:env(safe-area-inset-top,0px)}
+.dots{display:flex;gap:6px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:.3s}
+.dots i.on{background:var(--blue2);width:22px;border-radius:4px}
+@media (max-width:980px){.pil{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.tl{grid-template-columns:1fr;gap:16px}.tl::before,.tl::after{display:none}.st{display:grid;grid-template-columns:48px 1fr;gap:4px 14px;text-align:left;align-items:start}.st b{margin:0;grid-row:span 2}}
+@media (max-width:640px){.pil,.vers{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.dots{display:none}.brand span{display:none}.v{aspect-ratio:16/10}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="glow"></div><div class="grid-bg"></div>
+<div class="prog" id="prog"></div>
+<main class="deck" id="deck">
+
+<section class="s cover" aria-label="Portada"><div class="in">
+<div class="logo r"><img src="img/logo-s360.jpg" alt="STANDS 360"></div>
+<h1 class="r d1">STANDS 360</h1>
+<p class="tag r d2">Tu marca llega a la expo lista. Nosotros nos encargamos del resto.</p>
+<p class="lead r d3">Diseño, fabricación, montaje y tecnología para stands de exposición.</p>
+<div class="line"></div>
+</div></section>
+
+<section class="s" aria-label="Quiénes somos"><div class="in">
+<p class="kick r">Quiénes somos</p>
+<h2 class="r d1">Una sola agencia para todo su stand</h2>
+<p class="lead r d2">Desde la primera idea hasta el desmontaje: un solo equipo responde por el diseño, la producción y el resultado en piso.</p>
+<div class="pil">
+<div class="p r d2"><span class="n">01</span><svg viewBox="0 0 24 24"><path d="M3 21l3-1 11-11-2-2L4 18z"/><path d="M14 6l2 2M15 3l6 6"/></svg><h3>Diseño</h3><p>Tres propuestas distintas con renders realistas, basadas en la identidad de su marca.</p></div>
+<div class="p r d3"><span class="n">02</span><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></svg><h3>Producción</h3><p>Planos, materiales y medidas reales. Fabricación en taller con trayectoria desde 1996.</p></div>
+<div class="p r d4"><span class="n">03</span><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 13h18"/></svg><h3>Montaje llave en mano</h3><p>Flete, montaje, supervisión durante la expo y desmontaje.</p></div>
+<div class="p r d5"><span class="n">04</span><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 8.5v5l4-2.5z"/></svg><h3>Tecnología</h3><p>Experiencias interactivas que detienen a la gente en el pasillo y capturan prospectos.</p></div>
+</div>
+</div></section>
+
+<section class="s" aria-label="Cómo trabajamos"><div class="in">
+<p class="kick r">Cómo trabajamos</p>
+<h2 class="r d1">Cinco pasos, sin sorpresas</h2>
+<div class="tl">
+<div class="st r d1"><b>1</b><h3>Brief</h3><p>Medidas del lote, recinto, objetivos y referencias de su marca.</p></div>
+<div class="st r d2"><b>2</b><h3>Tres propuestas</h3><p>Versiones distintas con renders por zona para elegir con claridad.</p></div>
+<div class="st r d3"><b>3</b><h3>Proyecto de producción</h3><p>Planos de arquitecto, despiece y materiales validados.</p></div>
+<div class="st r d4"><b>4</b><h3>Fabricación</h3><p>En taller, con revisión de avance antes de salir a la expo.</p></div>
+<div class="st r d5"><b>5</b><h3>Montaje y expo</h3><p>Instalación, acompañamiento en piso y desmontaje.</p></div>
+</div>
+<div class="note r d6"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Cada cliente tiene su portal privado con las propuestas, avances y comentarios en un solo enlace.</span></div>
+</div></section>
+
+<section class="s" aria-label="Red de producción"><div class="in two">
+<div>
+<p class="kick r">Nuestra red de producción</p>
+<div class="big r d1">1996<small>Taller aliado fabricando desde</small></div>
+<p class="lead r d2">Fabricamos con un taller especializado en stands, expos, congresos y activaciones de marca, con experiencia en proyectos nacionales y trasnacionales.</p>
+<div class="chips r d3"><span>Stands y expos</span><span>Congresos</span><span>Activaciones BTL</span><span>Lanzamientos</span></div>
+<a class="cta r d4" href="#" data-go="7">Conocer el taller →</a>
+</div>
+<div class="r d2" style="min-width:0">
+<div class="wall">
+<div class="mq"><div class="tr"><img src="img/wall1.jpg" alt="Marcas atendidas por nuestro taller aliado"><img src="img/wall1.jpg" alt="" aria-hidden="true"></div></div>
+<img class="w2" src="img/wall2.jpg" alt="Más marcas atendidas por nuestro taller aliado">
+<img class="w3" src="img/wall3.jpg" alt="Stands para la industria">
+</div>
+<p class="foot">Marcas atendidas por nuestro taller aliado de producción.</p>
+</div>
+</div></section>
+
+<section class="s" aria-label="Experiencias"><div class="in">
+<p class="kick r">Tecnología en el stand</p>
+<h2 class="r d1">Experiencias que hacen que la gente se detenga</h2>
+<p class="lead r d2">Las desarrollamos para su marca y registran los datos de cada visitante. Toque una para probarla.</p>
+<div class="cards">
+<a class="c r d2" href="https://www.stands360.com/proveedores/knadian/v1/juegos.html" target="_blank" rel="noopener"><div class="ph"><img src="img/arcade.jpg" alt=""></div><div class="bd"><h3>Juegos de marca</h3><p>Para pantalla touch</p><span class="go">Probar →</span></div></a>
+<a class="c r d3" href="https://www.stands360.com/experiencias/trivia.html" target="_blank" rel="noopener"><div class="ph"><img src="img/trivia.jpg" alt=""></div><div class="bd"><h3>Trivia con premio</h3><p>Puntos y registro de datos</p><span class="go">Probar →</span></div></a>
+<a class="c r d4" href="https://www.stands360.com/experiencias/mapping.html" target="_blank" rel="noopener"><div class="ph"><img src="img/mapping.jpg" alt=""></div><div class="bd"><h3>Video mapping</h3><p>Animación sobre el stand</p><span class="go">Ver →</span></div></a>
+<a class="c r d5" href="https://www.stands360.com/proveedores/knadian/v1/recorrido3d.html?v=V1" target="_blank" rel="noopener"><div class="ph"><img src="img/recorrido.jpg" alt=""></div><div class="bd"><h3>Recorrido 3D</h3><p>Listo para realidad virtual</p><span class="go">Recorrer →</span></div></a>
+<a class="c r d6" href="https://www.stands360.com/show/knadian/3d/?v=V1&amp;s=show" target="_blank" rel="noopener"><div class="ph"><img src="img/lightshow.jpg" alt=""></div><div class="bd"><h3>Show de luces LED</h3><p>Al ritmo de la música</p><span class="go">Ver →</span></div></a>
+</div>
+<a class="cta gh r d6" href="https://www.stands360.com/experiencias/" target="_blank" rel="noopener">Ver todas las experiencias →</a>
+</div></section>
+
+<section class="s" aria-label="Proyecto KNADIAN"><div class="in">
+<p class="kick r">KNADIAN Autopartes · PAACE Automechanika 2027</p>
+<h2 class="r d1">Tres propuestas para su stand</h2>
+<p class="lead r d2">Stand de esquina de 6 x 12 m con planta alta en el Centro Citibanamex.</p>
+<div class="vers">
+<a class="v r d2" href="https://www.stands360.com/portal/k/knadian-eqz0uaqudf027r/v1/" target="_blank" rel="noopener"><img src="img/k1.jpg" alt=""><div class="t"><span>VERSIÓN 1</span><h3>Hoja de maple</h3><p>Torre de esquina con la hoja de maple monumental.</p><b>Ver presentación →</b></div></a>
+<a class="v r d3" href="https://www.stands360.com/portal/k/knadian-eqz0uaqudf027r/v2/" target="_blank" rel="noopener"><img src="img/k2.jpg" alt=""><div class="t"><span>VERSIÓN 2</span><h3>Caja Knadian</h3><p>Caja grafito que flota sobre el frente.</p><b>Ver presentación →</b></div></a>
+<a class="v r d4" href="https://www.stands360.com/portal/k/knadian-eqz0uaqudf027r/v3/" target="_blank" rel="noopener"><img src="img/k3.jpg" alt=""><div class="t"><span>VERSIÓN 3</span><h3>La Curva Knadian</h3><p>Banda curva iluminada y plaza de doble altura.</p><b>Ver presentación →</b></div></a>
+</div>
+</div></section>
+
+<section class="s end" aria-label="Siguiente paso"><div class="in">
+<p class="kick r">Siguiente paso</p>
+<h2 class="r d1">Los invitamos a conocer el taller donde se fabricará su stand</h2>
+<p class="lead r d2">Taller de producción en Ecatepec, Estado de México. Ahí revisamos materiales, acabados y tiempos de producción de la versión que elijan.</p>
+<div class="tall"><figure class="r d2"><img src="img/t_in.jpg" alt="Área de fabricación del taller"><figcaption>Área de fabricación</figcaption></figure><figure class="r d3"><img src="img/t_out.jpg" alt="Nave y patio de carga del taller"><figcaption>Nave y patio de carga</figcaption></figure></div>
+<div class="ct r d4">
+<div><b>Correo</b><span>hola@stands360.com</span></div>
+<div><b>WhatsApp</b><span>55 3111 1441</span></div>
+<div><b>Web</b><span>stands360.com</span></div>
+</div>
+</div></section>
+
+</main>
+<div class="bar"><div class="brand"><img src="img/logo-s360.jpg" alt=""><span>STANDS 360</span></div><div class="dots" id="dots"></div><div class="nav"><button type="button" id="pv" aria-label="Anterior">←</button><span class="cnt" id="cnt"></span><button type="button" id="nx" aria-label="Siguiente">→</button></div></div>
+
+<script>
+(function(){
+const S=[...document.querySelectorAll('.s')],N=S.length,dots=document.getElementById('dots');
+dots.innerHTML=S.map(()=>'<i></i>').join('');const D=[...dots.children];
+let i=0;
+function go(n){n=Math.max(0,Math.min(N-1,n));S.forEach((s,k)=>{s.classList.toggle('on',k===n);s.classList.toggle('prev',k<n);});D.forEach((d,k)=>d.classList.toggle('on',k===n));
+i=n;document.getElementById('cnt').textContent=(n+1)+' / '+N;document.getElementById('prog').style.width=((n+1)/N*100)+'%';
+document.getElementById('pv').disabled=n===0;document.getElementById('nx').disabled=n===N-1;S[n].scrollTop=0;
+try{history.replaceState(null,'','#s'+(n+1))}catch(e){}}
+document.getElementById('pv').onclick=()=>go(i-1);document.getElementById('nx').onclick=()=>go(i+1);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(i+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(i-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);});
+let x0=null,y0=null;addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3)go(i+(dx<0?1:-1));x0=null},{passive:true});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();go(+a.dataset.go-1)}});
+const m=/^#s(\d+)$/.exec(location.hash);go(m?+m[1]-1:0);
+})();
+</script>
+</body></html>
