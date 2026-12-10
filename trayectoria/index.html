@@ -46,6 +46,16 @@ h2{font-size:clamp(26px,3.4vw,42px);margin:0 0 8px;letter-spacing:-.02em;font-we
 .meta span{border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:12.5px;color:var(--muted)}
 .bd p{margin:0;color:#c7d1ec;font-size:14.5px}
 .foot{color:var(--muted);font-size:13px;margin-top:16px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.du{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0;position:relative;overflow:hidden}
+.du::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--blue),var(--gold))}
+.du .n{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue2);font-weight:700}
+.du h3{margin:6px 0 6px;font-size:20px}.du p{margin:0;color:var(--muted);font-size:14.5px}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.shop figure{margin:0;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/9;min-width:0}
+.shop img{width:100%;height:100%;object-fit:cover;display:block}
+.shop figcaption{position:absolute;left:12px;bottom:10px;background:rgba(6,11,25,.8);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:12.5px}
+@media (max-width:900px){.duo,.shop{grid-template-columns:1fr}}
 .prod{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:28px;align-items:start}
 .big{font-size:clamp(60px,8vw,104px);font-weight:900;line-height:.9;letter-spacing:-.04em;background:linear-gradient(180deg,#fff,#8fb0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .big small{display:block;font-size:13px;letter-spacing:.22em;font-weight:600;-webkit-text-fill-color:var(--muted);margin-top:10px;text-transform:uppercase}
@@ -101,14 +111,24 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:40px 0 56px
 </section>
 
 <section>
+<p class="kick rv">Cómo trabajamos</p>
+<h2 class="rv">Un solo equipo para su stand</h2>
+<p class="sub rv">STANDS 360 diseña, dirige y coordina cada proyecto de principio a fin. La fabricación la hace nuestra red de producción: un taller aliado especializado en stands, expos y activaciones, que trabaja desde 1996.</p>
+<div class="duo">
+<div class="du rv"><span class="n">STANDS 360</span><h3>Diseño y dirección</h3><p>Propuestas con renders, proyecto de producción, coordinación de proveedores, supervisión en montaje y atención durante la expo.</p></div>
+<div class="du rv"><span class="n">Red de producción</span><h3>Fabricación y montaje</h3><p>Carpintería, acabados, estructura, iluminación, rotulación, flete y montaje, con más de 25 años de experiencia.</p></div>
+</div>
+<div class="shop rv"><figure><img src="/trayectoria/img/t_in.jpg" alt="Área de fabricación del taller"><figcaption>Área de fabricación</figcaption></figure><figure><img src="/trayectoria/img/t_out.jpg" alt="Nave y patio de carga del taller"><figcaption>Nave, patio de carga y almacén</figcaption></figure></div>
+</section>
+
+<section>
 <div class="prod">
 <div class="rv">
 <p class="kick">Nuestra red de producción</p>
-<div class="big">1996<small>Fabricando stands desde</small></div>
-<p class="sub" style="margin-top:18px">Fabricamos con un taller aliado especializado en stands, expos, congresos y activaciones de marca. Estas son algunas de las marcas que ha atendido.</p>
-<div class="tall"><img src="/trayectoria/img/t_in.jpg" alt="Área de fabricación"><img src="/trayectoria/img/t_out.jpg" alt="Nave y patio de carga"></div>
+<div class="big">1996<small>Fabricando desde</small></div>
+<p class="sub" style="margin-top:18px">Marcas para las que ha fabricado stands, exhibidores y activaciones el taller con el que producimos nuestros proyectos.</p>
 </div>
-<div class="rv"><div class="wall"><img src="/trayectoria/img/wall1.jpg" alt="Marcas atendidas por nuestra red de producción"><img src="/trayectoria/img/wall2.jpg" alt="Más marcas atendidas"><img src="/trayectoria/img/wall3.jpg" alt="Stands para la industria"></div><p class="foot">Marcas atendidas por nuestro taller aliado de producción.</p></div>
+<div class="rv"><div class="wall"><img src="/trayectoria/img/marcas.jpg" alt="Marcas atendidas por nuestra red de producción"><img src="/trayectoria/img/marcas_ind.jpg" alt="Stands para la industria hechos por nuestra red de producción"></div><p class="foot">Marcas atendidas por nuestra red de producción, el taller aliado con el que fabricamos.</p></div>
 </div>
 </section>
 
